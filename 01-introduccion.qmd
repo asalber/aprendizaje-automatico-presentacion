@@ -2,9 +2,10 @@
 title: "Introducción al aprendizaje automático"
 author: "Alfredo Sánchez Alberca &nbsp; [{{< fa envelope >}}](mailto:asalber@ceu.es) [{{< fa brands bluesky >}}](https://aprendeconalf.bsky.social) [{{< fa home >}}](https://aprendeconalf.es)"
 institute: Universidad CEU San Pablo
-logo: img/logos/ceu-san-pablo.png
+logo: img/logos/sticker.png
 fig-align: center
 lang: es
+footer: "Introducción al aprendizaje automático"
 ---
 
 ## ¿Qué es el aprendizaje?

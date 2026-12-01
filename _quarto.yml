@@ -26,7 +26,7 @@ execute:
 format:
   clean-revealjs:
     theme: [default, custom.scss]
-    logo: img/logos/ceu-san-pablo.png
+    logo: img/logos/sticker.png
     navigation-mode: vertical
     slide-level: 3
     footer: "[Aprendizaje automático](https://aprendeconalf.es/aprendizaje-automatico/)"
