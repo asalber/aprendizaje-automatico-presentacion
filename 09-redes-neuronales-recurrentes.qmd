@@ -53,11 +53,7 @@ $$
 \underbrace{(y_{t-L+1}, \dots, y_t)}_{\text{entrada } \mathbf{x}_t} \;\longrightarrow\; \underbrace{y_{t+h}}_{\text{objetivo}}
 $$
 
-| Muestra | Entrada | Objetivo |
-|---|---|---|
-| 1 | $y_1, \dots, y_L$ | $y_{L+h}$ |
-| 2 | $y_2, \dots, y_{L+1}$ | $y_{L+1+h}$ |
-| … | … | … |
+![](img/09-redes-neuronales-recurrentes/ventana-deslizante){width=95%}
 
 Las muestras consecutivas **se solapan**: no son independientes.
 
@@ -79,6 +75,14 @@ Eso es una **red neuronal recurrente**. Las redes densas y su entrenamiento se e
 
 
 [Hyndman y Athanasopoulos, *FPP3*, caps. 2 y 9 · d2l.ai, sección 9.1]{.mygray style="font-size:0.7em"}
+
+## Ejemplo: predecir la siguiente palabra
+
+![](img/09-redes-neuronales-recurrentes/prediccion-palabras){width=100%}
+
+- Para acertar **«francés»** hay que recordar **«Francia»**, siete palabras antes. Con una ventana de 3 palabras, «hablo con fluidez» podría terminar en «inglés», «alemán»…
+- Otro ejemplo: «Las **casas** que vimos ayer eran muy …» → «bonit**as**». El género y el número dependen de «casas», no de las palabras más cercanas.
+- La red recurrente lee la frase **palabra a palabra** y su estado $h_t$ guarda lo que necesita de las palabras anteriores.
 
 ## {background-color= .myblue}
 

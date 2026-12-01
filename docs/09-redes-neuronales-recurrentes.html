@@ -197,33 +197,8 @@
 <p><span class="math display">\[
 \underbrace{(y_{t-L+1}, \dots, y_t)}_{\text{entrada } \mathbf{x}_t} \;\longrightarrow\; \underbrace{y_{t+h}}_{\text{objetivo}}
 \]</span></p>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Muestra</th>
-<th>Entrada</th>
-<th>Objetivo</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td><span class="math inline">\(y_1, \dots, y_L\)</span></td>
-<td><span class="math inline">\(y_{L+h}\)</span></td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td><span class="math inline">\(y_2, \dots, y_{L+1}\)</span></td>
-<td><span class="math inline">\(y_{L+1+h}\)</span></td>
-</tr>
-<tr class="odd">
-<td>…</td>
-<td>…</td>
-<td>…</td>
-</tr>
-</tbody>
-</table>
-<p>Las muestras consecutivas <strong>se solapan</strong>: no son independientes.</p>
+
+<img data-src="img/09-redes-neuronales-recurrentes/ventana-deslizante.svg" style="width:95.0%" class="r-stretch"><p>Las muestras consecutivas <strong>se solapan</strong>: no son independientes.</p>
 </section>
 
 <section id="por-qué-no-basta-una-red-densa" class="title-slide slide level2 center">
@@ -243,6 +218,16 @@
 <p>Eso es una <strong>red neuronal recurrente</strong>. Las redes densas y su entrenamiento se explican en el <a href="08-redes-neuronales-feed-forward.html">capítulo 8</a>.</p>
 <p><span class="mygray" style="font-size:0.7em">Hyndman y Athanasopoulos, <em>FPP3</em>, caps. 2 y 9 · d2l.ai, sección 9.1</span></p>
 </div>
+</section>
+
+<section id="ejemplo-predecir-la-siguiente-palabra" class="title-slide slide level2 center">
+<h2>Ejemplo: predecir la siguiente palabra</h2>
+
+<img data-src="img/09-redes-neuronales-recurrentes/prediccion-palabras.svg" style="width:100.0%" class="r-stretch"><ul>
+<li>Para acertar <strong>«francés»</strong> hay que recordar <strong>«Francia»</strong>, siete palabras antes. Con una ventana de 3 palabras, «hablo con fluidez» podría terminar en «inglés», «alemán»…</li>
+<li>Otro ejemplo: «Las <strong>casas</strong> que vimos ayer eran muy …» → «bonit<strong>as</strong>». El género y el número dependen de «casas», no de las palabras más cercanas.</li>
+<li>La red recurrente lee la frase <strong>palabra a palabra</strong> y su estado <span class="math inline">\(h_t\)</span> guarda lo que necesita de las palabras anteriores.</li>
+</ul>
 </section>
 
 <section id="section-1" class="title-slide slide level2 myblue center" data-background-color="">
