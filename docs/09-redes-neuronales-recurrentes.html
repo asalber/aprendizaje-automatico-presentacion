@@ -644,6 +644,179 @@ h_t &amp;= o_t \odot \tanh(c_t) &amp;&amp; \text{estado oculto}
 <div class="fragment">
 <p>Si <span class="math inline">\(f_t \approx 1\)</span> e <span class="math inline">\(i_t \approx 0\)</span>, la memoria se copia intacta: <span class="math inline">\(c_t \approx c_{t-1}\)</span>. Así la LSTM puede recordar durante muchos pasos.</p>
 </div>
+</section>
+<section id="la-celda-de-memoria-dimensiones-e-inicialización" class="slide level3">
+<h3>La celda de memoria: dimensiones e inicialización</h3>
+<p>Con <span class="math inline">\(d\)</span> variables de entrada y <span class="math inline">\(n\)</span> unidades:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Dimensión</th>
+<th>Valores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Celda <span class="math inline">\(c_t\)</span> y estado oculto <span class="math inline">\(h_t\)</span></td>
+<td><span class="math inline">\(n \times 1\)</span></td>
+<td><span class="math inline">\(c_t\)</span> sin límite, <span class="math inline">\(h_t \in (-1, 1)\)</span></td>
+</tr>
+<tr class="even">
+<td>Puertas <span class="math inline">\(f_t\)</span>, <span class="math inline">\(i_t\)</span>, <span class="math inline">\(o_t\)</span></td>
+<td><span class="math inline">\(n \times 1\)</span></td>
+<td><span class="math inline">\((0, 1)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Candidato <span class="math inline">\(\tilde{c}_t\)</span></td>
+<td><span class="math inline">\(n \times 1\)</span></td>
+<td><span class="math inline">\((-1, 1)\)</span></td>
+</tr>
+<tr class="even">
+<td>Pesos <span class="math inline">\(W_f, W_i, W_c, W_o\)</span></td>
+<td><span class="math inline">\(n \times (n + d)\)</span></td>
+<td>se aprenden</td>
+</tr>
+<tr class="odd">
+<td>Sesgos <span class="math inline">\(b_f, b_i, b_c, b_o\)</span></td>
+<td><span class="math inline">\(n \times 1\)</span></td>
+<td>se aprenden</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Hay <strong>una celda por unidad</strong>: la componente <span class="math inline">\(j\)</span> de <span class="math inline">\(c_t\)</span> es la memoria de la unidad <span class="math inline">\(j\)</span>.</li>
+<li><strong>Inicialización:</strong> al empezar cada secuencia, <span class="math inline">\(c_0 = 0\)</span> y <span class="math inline">\(h_0 = 0\)</span>. En BPTT truncada, el estado final de un tramo es el inicial del siguiente.</li>
+<li>Es habitual inicializar <span class="math inline">\(b_f\)</span> con valores positivos (por ejemplo, 1) para que al principio la red <strong>recuerde por defecto</strong>.</li>
+</ul>
+</section>
+<section id="actualización-de-la-celda" class="slide level3">
+<h3>Actualización de la celda</h3>
+<p><span class="math display">\[
+c_t = \underbrace{f_t \odot c_{t-1}}_{\text{lo que se conserva}} + \underbrace{i_t \odot \tilde{c}_t}_{\text{lo que se escribe}}
+\]</span></p>
+<ul>
+<li>La actualización es <strong>elemento a elemento</strong>: cada unidad decide por separado qué olvida y qué escribe.</li>
+<li><span class="math inline">\(f_t\)</span> es un <strong>factor de retención</strong>: con <span class="math inline">\(f_t = 1\)</span> la memoria se mantiene, con <span class="math inline">\(f_t = 0\)</span> se borra.</li>
+<li><span class="math inline">\(i_t\)</span> regula <strong>cuánto</strong> se escribe del candidato <span class="math inline">\(\tilde{c}_t\)</span>, que propone <strong>qué</strong> escribir (con signo).</li>
+<li>La celda no pasa por ninguna activación al actualizarse, así que puede acumular información durante muchos pasos.</li>
+<li>El gradiente entre pasos es <span class="math inline">\(\partial c_t / \partial c_{t-1} = \operatorname{diag}(f_t)\)</span>: si <span class="math inline">\(f_t \approx 1\)</span>, <strong>no se desvanece</strong>.</li>
+</ul>
+</section>
+<section id="relación-entre-la-celda-y-las-puertas" class="slide level3">
+<h3>Relación entre la celda y las puertas</h3>
+<ul>
+<li><strong>Las puertas controlan la celda:</strong> <span class="math inline">\(f_t\)</span> e <span class="math inline">\(i_t\)</span> deciden cómo cambia <span class="math inline">\(c_t\)</span>, y <span class="math inline">\(o_t\)</span> decide cuánto de <span class="math inline">\(\tanh(c_t)\)</span> sale como <span class="math inline">\(h_t = o_t \odot \tanh(c_t)\)</span>.</li>
+<li><strong>La celda influye en las puertas de forma indirecta:</strong> las puertas del paso <span class="math inline">\(t+1\)</span> dependen de <span class="math inline">\([h_t, x_{t+1}]\)</span>, y <span class="math inline">\(h_t\)</span> es una versión filtrada de <span class="math inline">\(c_t\)</span>.</li>
+<li>Con <span class="math inline">\(o_t \approx 0\)</span> la unidad <strong>guarda</strong> información en <span class="math inline">\(c_t\)</span> sin mostrarla, ni a la salida ni a las puertas del paso siguiente.</li>
+</ul>
+<div class="fragment">
+<p><strong>Variante con mirillas</strong> (<em>peephole</em>, Gers y Schmidhuber, 2000): las puertas reciben también la celda directamente, por ejemplo <span class="math inline">\(f_t = \sigma(W_f [h_{t-1}, x_t] + p_f \odot c_{t-1} + b_f)\)</span>.</p>
+</div>
+</section>
+<section id="ejemplo-una-lstm-con-una-sola-unidad" class="slide level3">
+<h3>Ejemplo: una LSTM con una sola unidad</h3>
+<p>Una unidad (<span class="math inline">\(n = d = 1\)</span>) que debe <strong>recordar</strong> un <span class="math inline">\(1\)</span> en la entrada hasta que llegue un <span class="math inline">\(-1\)</span>. Para simplificar, las puertas solo dependen de <span class="math inline">\(x_t\)</span> (pesos de <span class="math inline">\(h_{t-1}\)</span> nulos):</p>
+<p><span class="math display">\[
+f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tanh(2x_t), \qquad o_t = \sigma(2)
+\]</span></p>
+<table class="table-striped caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(x_t\)</span></th>
+<th><span class="math inline">\(f_t\)</span></th>
+<th><span class="math inline">\(i_t\)</span></th>
+<th><span class="math inline">\(\tilde{c}_t\)</span></th>
+<th><span class="math inline">\(c_t = f_t c_{t-1} + i_t \tilde{c}_t\)</span></th>
+<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1.000\)</span></td>
+<td><span class="math inline">\(0.881\)</span></td>
+<td><span class="math inline">\(0.964\)</span></td>
+<td><span class="math inline">\(0 + 0.881 \cdot 0.964 = 0.849\)</span></td>
+<td><span class="math inline">\(0.608\)</span></td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(0.119\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.849 = 0.809\)</span></td>
+<td><span class="math inline">\(0.589\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(0.119\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.809 = 0.770\)</span></td>
+<td><span class="math inline">\(0.570\)</span></td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(0.002\)</span></td>
+<td><span class="math inline">\(-0.964\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034\)</span></td>
+<td><span class="math inline">\(0.030\)</span></td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(0.119\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.034 = 0.033\)</span></td>
+<td><span class="math inline">\(0.029\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-evolución-de-la-memoria" class="slide level3">
+<h3>Ejemplo: evolución de la memoria</h3>
+<div class="columns">
+<div class="column" style="width:65%;">
+<p><img data-src="img/09-redes-neuronales-recurrentes/lstm-ejemplo.svg" style="width:100.0%"></p>
+</div><div class="column" style="width:35%;">
+<ul>
+<li><span class="math inline">\(t = 1\)</span>: la puerta de entrada se abre y la celda <strong>escribe</strong> el <span class="math inline">\(1\)</span>.</li>
+<li><span class="math inline">\(t = 2, 3\)</span>: <span class="math inline">\(f_t \approx 0.95\)</span> e <span class="math inline">\(i_t \approx 0.1\)</span>, la celda <strong>conserva</strong> la memoria.</li>
+<li><span class="math inline">\(t = 4\)</span>: el <span class="math inline">\(-1\)</span> cierra la puerta de olvido y la memoria se <strong>borra</strong>.</li>
+<li><span class="math inline">\(h_t\)</span> sigue a <span class="math inline">\(c_t\)</span> escalado por <span class="math inline">\(o_t\)</span>.</li>
+</ul>
+</div></div>
 </section></section>
 <section>
 <section id="la-gru-gated-recurrent-unit" class="title-slide slide level2 center">

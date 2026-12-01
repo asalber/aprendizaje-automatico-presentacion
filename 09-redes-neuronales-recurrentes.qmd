@@ -382,6 +382,77 @@ $[h_{t-1}, x_t]$ es la concatenación del estado anterior y la entrada, y $\odot
 Si $f_t \approx 1$ e $i_t \approx 0$, la memoria se copia intacta: $c_t \approx c_{t-1}$.
 Así la LSTM puede recordar durante muchos pasos.
 
+### La celda de memoria: dimensiones e inicialización
+
+Con $d$ variables de entrada y $n$ unidades:
+
+| Elemento | Dimensión | Valores |
+|---|---|---|
+| Celda $c_t$ y estado oculto $h_t$ | $n \times 1$ | $c_t$ sin límite, $h_t \in (-1, 1)$ |
+| Puertas $f_t$, $i_t$, $o_t$ | $n \times 1$ | $(0, 1)$ |
+| Candidato $\tilde{c}_t$ | $n \times 1$ | $(-1, 1)$ |
+| Pesos $W_f, W_i, W_c, W_o$ | $n \times (n + d)$ | se aprenden |
+| Sesgos $b_f, b_i, b_c, b_o$ | $n \times 1$ | se aprenden |
+
+- Hay **una celda por unidad**: la componente $j$ de $c_t$ es la memoria de la unidad $j$.
+- **Inicialización:** al empezar cada secuencia, $c_0 = 0$ y $h_0 = 0$. En BPTT truncada, el estado final de un tramo es el inicial del siguiente.
+- Es habitual inicializar $b_f$ con valores positivos (por ejemplo, 1) para que al principio la red **recuerde por defecto**.
+
+### Actualización de la celda
+
+$$
+c_t = \underbrace{f_t \odot c_{t-1}}_{\text{lo que se conserva}} + \underbrace{i_t \odot \tilde{c}_t}_{\text{lo que se escribe}}
+$$
+
+- La actualización es **elemento a elemento**: cada unidad decide por separado qué olvida y qué escribe.
+- $f_t$ es un **factor de retención**: con $f_t = 1$ la memoria se mantiene, con $f_t = 0$ se borra.
+- $i_t$ regula **cuánto** se escribe del candidato $\tilde{c}_t$, que propone **qué** escribir (con signo).
+- La celda no pasa por ninguna activación al actualizarse, así que puede acumular información durante muchos pasos.
+- El gradiente entre pasos es $\partial c_t / \partial c_{t-1} = \operatorname{diag}(f_t)$: si $f_t \approx 1$, **no se desvanece**.
+
+### Relación entre la celda y las puertas
+
+- **Las puertas controlan la celda:** $f_t$ e $i_t$ deciden cómo cambia $c_t$, y $o_t$ decide cuánto de $\tanh(c_t)$ sale como $h_t = o_t \odot \tanh(c_t)$.
+- **La celda influye en las puertas de forma indirecta:** las puertas del paso $t+1$ dependen de $[h_t, x_{t+1}]$, y $h_t$ es una versión filtrada de $c_t$.
+- Con $o_t \approx 0$ la unidad **guarda** información en $c_t$ sin mostrarla, ni a la salida ni a las puertas del paso siguiente.
+
+. . .
+
+**Variante con mirillas** (*peephole*, Gers y Schmidhuber, 2000): las puertas reciben también la celda directamente, por ejemplo $f_t = \sigma(W_f [h_{t-1}, x_t] + p_f \odot c_{t-1} + b_f)$.
+
+### Ejemplo: una LSTM con una sola unidad
+
+Una unidad ($n = d = 1$) que debe **recordar** un $1$ en la entrada hasta que llegue un $-1$. Para simplificar, las puertas solo dependen de $x_t$ (pesos de $h_{t-1}$ nulos):
+
+$$
+f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tanh(2x_t), \qquad o_t = \sigma(2)
+$$
+
+| $t$ | $x_t$ | $f_t$ | $i_t$ | $\tilde{c}_t$ | $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ | $h_t = o_t \tanh(c_t)$ |
+|---|---|---|---|---|---|---|
+| 0 | | | | | $0$ | $0$ |
+| 1 | $1$ | $1.000$ | $0.881$ | $0.964$ | $0 + 0.881 \cdot 0.964 = 0.849$ | $0.608$ |
+| 2 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.849 = 0.809$ | $0.589$ |
+| 3 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.809 = 0.770$ | $0.570$ |
+| 4 | $-1$ | $0.047$ | $0.002$ | $-0.964$ | $0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034$ | $0.030$ |
+| 5 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.034 = 0.033$ | $0.029$ |
+
+: {.striped}
+
+### Ejemplo: evolución de la memoria
+
+:::: {.columns}
+::: {.column width="65%"}
+![](img/09-redes-neuronales-recurrentes/lstm-ejemplo){width=100%}
+:::
+::: {.column width="35%"}
+- $t = 1$: la puerta de entrada se abre y la celda **escribe** el $1$.
+- $t = 2, 3$: $f_t \approx 0.95$ e $i_t \approx 0.1$, la celda **conserva** la memoria.
+- $t = 4$: el $-1$ cierra la puerta de olvido y la memoria se **borra**.
+- $h_t$ sigue a $c_t$ escalado por $o_t$.
+:::
+::::
+
 ## La GRU (*Gated Recurrent Unit*)
 
 Simplifica la LSTM: **dos puertas** y sin celda de memoria separada.

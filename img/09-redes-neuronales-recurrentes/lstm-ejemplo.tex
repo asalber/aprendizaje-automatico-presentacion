@@ -1,0 +1,32 @@
+% Ejemplo de LSTM con una unidad: evolución de las puertas, la celda y el estado oculto
+% f = σ(6x+3), i = σ(4x-2), c~ = tanh(2x), o = σ(2), c0 = 0, entrada x = (1, 0, 0, -1, 0)
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\usepgfplotslibrary{groupplots}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.4cm},
+  width=12cm, height=4.6cm, xmin=-0.3, xmax=5.3, xtick={0,...,5},
+  ymin=-0.05, ymax=1.1, ytick={0,0.5,1}, grid=major, grid style={gray!20},
+  legend style={at={(1.02,0.5)}, anchor=west, draw=none, font=\small},
+  every axis plot/.append style={thick, mark size=2.2pt}]
+\nextgroupplot[title={\small Puertas}, xticklabels={}]
+  \addplot[red!70!black, mark=*] coordinates {(1,1.000) (2,0.953) (3,0.953) (4,0.047) (5,0.953)};
+  \addlegendentry{olvido $f_t$}
+  \addplot[green!50!black, mark=square*] coordinates {(1,0.881) (2,0.119) (3,0.119) (4,0.002) (5,0.119)};
+  \addlegendentry{entrada $i_t$}
+  \addplot[gray, dashed, mark=triangle*] coordinates {(1,0.881) (2,0.881) (3,0.881) (4,0.881) (5,0.881)};
+  \addlegendentry{salida $o_t$}
+\nextgroupplot[title={\small Memoria y salida}, xlabel={paso $t$},
+  xticklabels={{$0$},{$1$\\$x=1$},{$2$\\$x=0$},{$3$\\$x=0$},{$4$\\$x=-1$},{$5$\\$x=0$}},
+  xticklabel style={align=center}]
+  \addplot[blue!70!black, mark=*] coordinates {(0,0) (1,0.849) (2,0.809) (3,0.770) (4,0.034) (5,0.033)};
+  \addlegendentry{celda $c_t$}
+  \addplot[orange!90!black, mark=diamond*] coordinates {(0,0) (1,0.608) (2,0.589) (3,0.570) (4,0.030) (5,0.029)};
+  \addlegendentry{estado $h_t$}
+  \node[font=\small, anchor=south] at (axis cs:1,0.87) {escribe};
+  \node[font=\small, anchor=south] at (axis cs:2.5,0.82) {conserva};
+  \node[font=\small, anchor=west] at (axis cs:4.05,0.2) {borra};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}
