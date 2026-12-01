@@ -1,0 +1,22 @@
+% Descenso del gradiente en una función de coste con una sola variable, para tres tasas de aprendizaje
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\usepgfplotslibrary{groupplots}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=1.2cm},
+  width=5.8cm, height=4.6cm, xmin=-1, xmax=5, ymin=0, ymax=9.5, axis lines=left,
+  xlabel={$w$}, ylabel={$\mathcal{L}(w)$}, xtick=\empty, ytick=\empty,
+  title style={font=\small}, clip=true]
+  \nextgroupplot[title={Tasa pequeña ($\eta=0.05$)}]
+  \addplot[blue, thick, domain=-1:5, samples=100] {(x-2)^2+0.5};
+  \addplot[red!70!black, mark=*, mark size=1.6pt, -{Latex[length=2mm]}] coordinates {(-0.500,6.750) (-0.250,5.562) (-0.025,4.601) (0.178,3.822) (0.360,3.190) (0.524,2.679) (0.671,2.265)};
+  \nextgroupplot[title={Tasa adecuada ($\eta=0.3$)}]
+  \addplot[blue, thick, domain=-1:5, samples=100] {(x-2)^2+0.5};
+  \addplot[red!70!black, mark=*, mark size=1.6pt, -{Latex[length=2mm]}] coordinates {(-0.500,6.750) (1.000,1.500) (1.600,0.660) (1.840,0.526) (1.936,0.504) (1.974,0.501) (1.990,0.500)};
+  \nextgroupplot[title={Tasa demasiado grande ($\eta=1.05$)}]
+  \addplot[blue, thick, domain=-1:5, samples=100] {(x-2)^2+0.5};
+  \addplot[red!70!black, mark=*, mark size=1.6pt, -{Latex[length=2mm]}] coordinates {(0.600,2.460) (3.540,2.872) (0.306,3.370) (3.863,3.972) (-0.050,4.701) (4.255,5.584)};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

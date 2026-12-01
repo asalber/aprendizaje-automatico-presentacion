@@ -1,0 +1,23 @@
+% Grafo computacional de f(x1,x2) = ln(x1) + x1 x2 - sin(x2) (ejemplo de Baydin et al., 2018)
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  var/.style={circle, draw, minimum size=1cm, inner sep=1pt, font=\small},
+  op/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[var, fill=green!30] (v1) at (0,1.2) {$v_1$};
+  \node[var, fill=green!30] (v2) at (0,-1.2) {$v_2$};
+  \node[left=2mm of v1] {$x_1$}; \node[left=2mm of v2] {$x_2$};
+  \node[var, fill=blue!30] (v3) at (2.8,2.2) {$v_3$};
+  \node[var, fill=blue!30] (v4) at (2.8,0) {$v_4$};
+  \node[var, fill=blue!30] (v5) at (2.8,-2.2) {$v_5$};
+  \node[var, fill=blue!30] (v6) at (5.6,1.1) {$v_6$};
+  \node[var, fill=red!30] (v7) at (8.2,0) {$v_7$};
+  \node[right=2mm of v7] {$f$};
+  \draw[conn] (v1) -- (v3) node[op, midway] {$\ln$};
+  \draw[conn] (v1) -- (v4); \draw[conn] (v2) -- (v4); \node[op, above=0mm of v4] {$\times$};
+  \draw[conn] (v2) -- (v5) node[op, midway] {$\sin$};
+  \draw[conn] (v3) -- (v6); \draw[conn] (v4) -- (v6); \node[op, above=0mm of v6] {$+$};
+  \draw[conn] (v6) -- (v7); \draw[conn] (v5) -- (v7); \node[op, above=0mm of v7] {$-$};
+\end{tikzpicture}
+\end{document}

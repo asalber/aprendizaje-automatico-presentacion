@@ -1,0 +1,41 @@
+% Retropropagación a través del tiempo: paso hacia delante y flujo del gradiente hacia atrás
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  lab/.style={font=\small},
+  loss/.style={rectangle, draw, rounded corners=2pt, fill=yellow!40, minimum width=0.9cm, minimum height=0.6cm},
+  back/.style={-{Latex[length=2mm]}, thick, red!75!black, dashed},
+  grad/.style={font=\small, text=red!75!black}]
+  \def\dx{3.2}
+  \node[hidden neuron, fill=gray!20] (h0) at (0,2) {$h_0$};
+  \foreach \t in {1,2,3}{
+    \pgfmathsetmacro\x{\t*\dx}
+    \node[input neuron] (x\t) at (\x,0) {$x_{\t}$};
+    \node[hidden neuron] (h\t) at (\x,2) {$h_{\t}$};
+    \node[output neuron] (y\t) at (\x,4) {$\hat{y}_{\t}$};
+    \node[loss] (l\t) at (\x,5.7) {$\ell_{\t}$};
+    \draw[conn] (x\t) -- (h\t) node[midway, left, lab] {$W_{xh}$};
+    \draw[conn] ([xshift=-2.5mm]h\t.north) -- ([xshift=-2.5mm]y\t.south) node[midway, left, lab] {$W_{hy}$};
+    \draw[conn] ([xshift=-2.5mm]y\t.north) -- ([xshift=-2.5mm]l\t.south);
+    % hacia atrás
+    \draw[back] ([xshift=2.5mm]l\t.south) -- ([xshift=2.5mm]y\t.north) node[midway, right, grad] {$\partial \ell_{\t}/\partial \hat{y}_{\t}$};
+    \draw[back] ([xshift=2.5mm]y\t.south) -- ([xshift=2.5mm]h\t.north);
+    \node[grad, anchor=north west] at ([xshift=1mm, yshift=-1mm]h\t.south east) {$\delta_{\t}$};
+  }
+  % Conexiones recurrentes
+  \draw[conn, thick, orange!80!black] ([yshift=2mm]h0.east) -- ([yshift=2mm]h1.west) node[midway, above, lab, black] {$W_{hh}$};
+  \draw[conn, thick, orange!80!black] ([yshift=2mm]h1.east) -- ([yshift=2mm]h2.west) node[midway, above, lab, black] {$W_{hh}$};
+  \draw[conn, thick, orange!80!black] ([yshift=2mm]h2.east) -- ([yshift=2mm]h3.west) node[midway, above, lab, black] {$W_{hh}$};
+  \draw[back] ([yshift=-2mm]h3.west) -- ([yshift=-2mm]h2.east) node[midway, below, grad] {$W_{hh}^{\top}\delta_3$};
+  \draw[back] ([yshift=-2mm]h2.west) -- ([yshift=-2mm]h1.east) node[midway, below, grad] {$W_{hh}^{\top}\delta_2$};
+  % Pérdida total
+  \node[loss, minimum width=3.2cm] (L) at (2*\dx,7.3) {$\mathcal{L} = \ell_1 + \ell_2 + \ell_3$};
+  \foreach \t in {1,2,3} \draw[conn, gray] (l\t.north) -- (L);
+  % Leyenda
+  \begin{scope}[shift={(-0.6,7.3)}]
+    \draw[conn] (0,0) -- (0.9,0); \node[lab, anchor=west] at (1.0,0) {paso hacia delante};
+    \draw[back] (0,-0.6) -- (0.9,-0.6); \node[lab, anchor=west] at (1.0,-0.6) {paso hacia atrás};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

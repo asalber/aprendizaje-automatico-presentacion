@@ -1,0 +1,26 @@
+% Retropropagación en la red 2-2-1: hacia delante (valores) y hacia atrás (deltas)
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[back/.style={-{Latex[length=2.5mm]}, very thick, red!70!black, dashed}]
+  \node[input neuron] (I-1) at (0,1.5) {$x_1$};
+  \node[input neuron] (I-2) at (0,-1.5) {$x_2$};
+  \node[hidden neuron] (H-1) at (4,1.5) {$h_1$};
+  \node[hidden neuron] (H-2) at (4,-1.5) {$h_2$};
+  \node[output neuron] (O) at (8,0) {$\hat{y}$};
+  \node[output, right=1.2cm of O] (L) {$\mathcal{L}$};
+  \foreach \i in {1,2}{\foreach \j in {1,2}{\draw[conn, gray] (I-\i) -- (H-\j);}}
+  \foreach \j in {1,2}{\draw[conn, gray] (H-\j) -- (O);}
+  \draw[conn, gray] (O) -- (L);
+  % Deltas
+  \node[font=\small, red!70!black, align=center] (d2) at (9.3,1.6) {$\delta^{(2)} = (\hat{y}-y)\,\sigma'(z^{(2)})$};
+  \node[font=\small, red!70!black, above=2mm of H-1] {$\delta^{(1)}_1 = \delta^{(2)} w^{(2)}_{11}\,\sigma'(z^{(1)}_1)$};
+  \node[font=\small, red!70!black, below=2mm of H-2] {$\delta^{(1)}_2 = \delta^{(2)} w^{(2)}_{12}\,\sigma'(z^{(1)}_2)$};
+  \draw[back] (O.north west) to[bend right=15] (H-1.east);
+  \draw[back] (O.south west) to[bend left=15] (H-2.east);
+  \draw[back] (L.north) to[bend right=40] (O.north east);
+  % Flechas de dirección
+  \draw[-{Latex[length=3mm]}, thick, gray] (0,-3.4) -- (9.5,-3.4) node[midway, below, font=\small, black] {1. Paso hacia delante: se calculan $z$, $h$, $\hat{y}$ y $\mathcal{L}$};
+  \draw[-{Latex[length=3mm]}, thick, red!70!black, dashed] (9.5,-4.4) -- (0,-4.4) node[midway, below, font=\small, black] {2. Paso hacia atrás: se propagan los $\delta$ (regla de la cadena)};
+\end{tikzpicture}
+\end{document}

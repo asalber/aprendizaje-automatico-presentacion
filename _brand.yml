@@ -1,0 +1,29 @@
+color:
+  palette:
+    myblue: "#0099CC"
+    myblue-light: "#89D3F3"
+    mypurple: "#996699"
+    myred: "#ff2152"
+    mygreen: "#03BF3D"
+    myblack: "#808080"
+    mygray: "#b3b3b3"
+  primary: "myblue"
+  secondary: "myred"
+  tertiary: "mypurple"
+  background: "#ffffff"
+  foreground: "#333333"
+
+logo:
+  medium: "img/logos/ceu-san-pablo.png"
+
+# typography:
+#   fonts:
+#     - family: "Poppins, sans-serif"
+#       source: google
+    
+#   base: "Poppins, sans-serif"
+#   headings: "Poppins, sans-serif"  
+
+typography:
+  headings:
+    color: "#111144"

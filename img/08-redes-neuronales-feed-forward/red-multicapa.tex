@@ -1,0 +1,32 @@
+% Red neuronal alimentada hacia delante con dos capas ocultas
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[x=3.2cm, y=1.35cm]
+  % Capa de entrada
+  \foreach \i/\y/\t in {1/1.5/x_1, 2/0.5/x_2, 4/-1.5/x_n}{\node[input neuron] (I-\i) at (0,\y) {$\t$};}
+  \node at (0,-0.5) {$\vdots$};
+  % Primera capa oculta
+  \foreach \i/\y/\t in {1/2/h^{(1)}_1, 2/1/h^{(1)}_2, 3/0/h^{(1)}_3, 5/-2/h^{(1)}_{m}}{\node[hidden neuron] (H-\i) at (1,\y) {$\t$};}
+  \node at (1,-1) {$\vdots$};
+  % Segunda capa oculta
+  \foreach \i/\y/\t in {1/1.5/h^{(2)}_1, 2/0.5/h^{(2)}_2, 4/-1.5/h^{(2)}_{k}}{\node[hidden neuron] (G-\i) at (2,\y) {$\t$};}
+  \node at (2,-0.5) {$\vdots$};
+  % Capa de salida
+  \foreach \i/\y/\t in {1/0.5/\hat{y}_1, 2/-0.5/\hat{y}_2}{\node[output neuron] (O-\i) at (3,\y) {$\t$};}
+  % Conexiones
+  \foreach \i in {1,2,4}{\foreach \j in {1,2,3,5}{\draw[conn, gray!70] (I-\i) -- (H-\j);}}
+  \foreach \i in {1,2,3,5}{\foreach \j in {1,2,4}{\draw[conn, gray!70] (H-\i) -- (G-\j);}}
+  \foreach \i in {1,2,4}{\foreach \j in {1,2}{\draw[conn, gray!70] (G-\i) -- (O-\j);}}
+  % Etiquetas de capas
+  \node[align=center, font=\small] at (0,2.9) {Capa de\\entrada};
+  \node[align=center, font=\small] at (1,2.9) {Capa oculta 1};
+  \node[align=center, font=\small] at (2,2.9) {Capa oculta 2};
+  \node[align=center, font=\small] at (3,2.9) {Capa de\\salida};
+  % Matrices de pesos
+  \foreach \x/\l in {0.5/1, 1.5/2, 2.5/3}{
+    \node[font=\small, fill=white, inner sep=1pt] at (\x,-2.7) {$W^{(\l)},\ \mathbf{b}^{(\l)}$};
+  }
+  \draw[-{Latex[length=3mm]}, thick, gray] (0,-3.3) -- (3,-3.3) node[midway, below, font=\small, black] {Propagación hacia delante: $\mathbf{a}^{(l)} = f\big(W^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}\big)$};
+\end{tikzpicture}
+\end{document}

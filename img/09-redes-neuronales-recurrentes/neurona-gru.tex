@@ -1,0 +1,52 @@
+% Celda GRU
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  gate/.style={rectangle, draw, rounded corners=2pt, fill=yellow!40, minimum width=0.9cm, minimum height=0.6cm, font=\small},
+  op/.style={circle, draw, fill=red!20, inner sep=0pt, minimum size=0.55cm},
+  line/.style={thick},
+  lab/.style={font=\small},
+  >={Latex[length=2mm]}]
+  \draw[rounded corners=10pt, fill=blue!6] (-0.3,-0.4) rectangle (8.6,5.6);
+  % Línea del estado oculto
+  \node[op] (m1) at (4.6,5) {$\times$};
+  \node[op] (add) at (7.2,5) {$+$};
+  \draw[line,->] (-1.4,5) node[left] {$h_{t-1}$} -- (m1);
+  \draw[line,->] (m1) -- (add);
+  \draw[line,->] (add) -- (9.6,5) node[right] {$h_t$};
+  % Bus [h_{t-1}, x_t]
+  \fill (0.3,5) circle (1.5pt);
+  \draw[line] (0.3,5) -- (0.3,0.6) -- (3.4,0.6);
+  \draw[line] (1,-1.3) node[below] {$x_t$} -- (1,0.6);
+  \fill (1,0.6) circle (1.5pt);
+  % Puertas
+  \node[gate] (r) at (2,1.6) {$\sigma$};
+  \node[gate] (z) at (3.4,1.6) {$\sigma$};
+  \node[gate] (c) at (7.2,1.6) {$\tanh$};
+  \draw[line,->] (2,0.6) -- (r);
+  \draw[line,->] (3.4,0.6) -- (z);
+  % Reinicio
+  \node[op] (mr) at (2,3.0) {$\times$};
+  \fill (2,5) circle (1.5pt);
+  \draw[line,->] (2,5) -- (mr);
+  \draw[line,->] (r) -- (mr) node[midway, left, lab] {$r_t$};
+  \draw[line,->] (mr) -- (6.1,3.0) |- (c.west);
+  % Actualización
+  \draw[line] (z) -- (3.4,3.8) node[pos=0.4, left, lab] {$z_t$};
+  \node[op, fill=red!20, font=\small] (one) at (4.6,4.2) {$1-$};
+  \draw[line,->] (4.6,3.8) -- (one);
+  \draw[line,->] (one) -- (m1);
+  \node[op] (mz) at (7.2,3.8) {$\times$};
+  \fill (4.6,3.8) circle (1.5pt);
+  \draw[line,->] (3.4,3.8) -- (mz);
+  \draw[line,->] (c) -- (mz) node[midway, right, lab] {$\tilde{h}_t$};
+  \draw[line,->] (mz) -- (add);
+  % x_t al candidato
+  \fill (1,0) circle (1.5pt);
+  \draw[line,->] (1,0) -| (7.2,0) -- (c.south);
+  \node[lab] at (1.6,-0.9) {reinicio};
+  \node[lab] at (3.9,-0.9) {actualización};
+  \node[lab] at (7.2,-0.9) {candidato};
+\end{tikzpicture}
+\end{document}

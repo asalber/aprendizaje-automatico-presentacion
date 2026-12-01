@@ -1,0 +1,156 @@
+---
+title: "Predecir la volatilidad del S&P 500"
+subtitle: "Práctica de redes neuronales recurrentes"
+author: "Alfredo Sánchez Alberca &nbsp; [{{< fa envelope >}}](mailto:asalber@ceu.es) [{{< fa brands bluesky >}}](https://aprendeconalf.bsky.social) [{{< fa home >}}](https://aprendeconalf.es)"
+institute: Universidad CEU San Pablo
+logo: img/logos/ceu-san-pablo.png
+fig-align: center
+lang: es
+---
+
+## El caso
+
+**Objetivo:** predecir la volatilidad realizada del S&P 500 en los **21 días bursátiles siguientes** a partir de los **60 días anteriores**.
+
+- **Datos:** `^GSPC` y `^VIX`, diarios, 2005–2025, de Yahoo Finance (`yfinance`).
+- **Herramientas:** Google Colab, pandas, NumPy, Matplotlib, scikit-learn, Keras 3.
+- **Comparación:** LSTM y GRU frente a paseo aleatorio, media histórica y HAR.
+
+. . .
+
+¿Por qué la volatilidad? Porque tiene **memoria**: hay algo real que aprender.
+
+## P1. Entorno y datos (15 min)
+
+```python
+!pip install -q yfinance
+
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+import yfinance as yf
+
+raw = yf.download(["^GSPC", "^VIX"], start="2005-01-01", end="2025-12-31",
+                  auto_adjust=True)["Close"].dropna()
+raw.columns = ["spx", "vix"]
+raw.to_csv("spx_vix.csv")   # copia de respaldo
+raw.info()
+```
+
+Comprobar fechas, valores ausentes y días no bursátiles.
+
+## P2. Exploración y variables (20 min)
+
+$$
+r_t = \ln\frac{P_t}{P_{t-1}}, \qquad RV_t = \sqrt{\frac{252}{21} \sum_{i=0}^{20} r_{t-i}^2}
+$$
+
+```python
+df = raw.copy()
+df["r"] = np.log(df["spx"]).diff()
+df["abs_r"] = df["r"].abs()
+df["rv5"] = np.sqrt(252 / 5 * (df["r"] ** 2).rolling(5).sum())
+df["rv21"] = np.sqrt(252 / 21 * (df["r"] ** 2).rolling(21).sum())
+df["vix"] = df["vix"] / 100
+```
+
+- Autocorrelación de $r_t$ frente a la de $|r_t|$.
+- Localizar 2008, 2020 y 2022 en el gráfico de $RV_t$.
+
+## P3. Ventanas y particiones (15 min)
+
+Objetivo: logaritmo de la volatilidad de los 21 días **siguientes**.
+
+```python
+df["y"] = np.log(df["rv21"].shift(-21))
+df = df.dropna()
+feats = ["r", "abs_r", "rv5", "rv21", "vix"]
+
+train = df.loc[:"2018-12-31"]
+val   = df.loc["2019-02-01":"2021-12-31"]   # hueco de ~21 días
+test  = df.loc["2022-02-01":]
+
+from sklearn.preprocessing import StandardScaler
+sc = StandardScaler().fit(train[feats])      # ¡solo entrenamiento!
+```
+
+### P3. Construir las ventanas
+
+```python
+def make_windows(X, y, lookback=60):
+    Xs, ys = [], []
+    for t in range(lookback, len(X) + 1):
+        Xs.append(X[t - lookback:t])   # días t-60 … t-1
+        ys.append(y[t - 1])            # volatilidad de los 21 días posteriores
+    return np.array(Xs), np.array(ys)
+
+X_tr, y_tr = make_windows(sc.transform(train[feats]), train["y"].values)
+X_va, y_va = make_windows(sc.transform(val[feats]),   val["y"].values)
+X_te, y_te = make_windows(sc.transform(test[feats]),  test["y"].values)
+X_tr.shape   # (muestras, 60, 5)
+```
+
+## P4. Modelos de referencia (15 min)
+
+- **Paseo aleatorio:** $\widehat{RV}_{t+21} = RV_t$.
+- **Media histórica** del tramo de entrenamiento.
+- **HAR** (Corsi, 2009): regresión lineal sobre la volatilidad diaria, semanal y mensual.
+
+$$
+\log RV_{t+21} = \beta_0 + \beta_d \log RV^{(1)}_t + \beta_w \log RV^{(5)}_t + \beta_m \log RV^{(21)}_t + \varepsilon_t
+$$
+
+Sencillo y **difícil de batir**. Opcional: GARCH(1,1) con la librería `arch`.
+
+## P5. LSTM en Keras (25 min)
+
+```python
+import keras
+keras.utils.set_random_seed(42)
+
+model = keras.Sequential([
+    keras.Input(shape=(60, 5)),
+    keras.layers.LSTM(32, dropout=0.1),
+    keras.layers.Dense(1),
+])
+model.compile(optimizer=keras.optimizers.Adam(1e-3), loss="mse")
+hist = model.fit(
+    X_tr, y_tr, validation_data=(X_va, y_va),
+    epochs=100, batch_size=64,
+    callbacks=[keras.callbacks.EarlyStopping(patience=10,
+                                             restore_best_weights=True)],
+)
+```
+
+- Repetir con `keras.layers.GRU(32, dropout=0.1)`.
+- Probar uno o dos cambios: unidades, longitud de la ventana, *dropout*.
+- Entrenar con varias semillas y observar la variabilidad.
+
+## P6. Evaluación en test (15 min)
+
+Una sola evaluación en 2022–2025 con todos los modelos:
+
+- **RMSE** y **MAE** sobre $\log RV$.
+- **QLIKE**, la pérdida habitual para volatilidad (Patton, 2011):
+
+$$
+\text{QLIKE} = \frac{1}{N}\sum_t \left( \frac{\sigma_t^2}{\hat{\sigma}_t^2} - \ln \frac{\sigma_t^2}{\hat{\sigma}_t^2} - 1 \right)
+$$
+
+- Gráfico de volatilidad observada frente a predicha. ¿Dónde falla en los picos?
+- Opcional: contraste de **Diebold y Mariano** entre LSTM y HAR.
+
+## P7. Discusión y extensiones (15 min)
+
+- ¿Bate la red al HAR? Una mejora pequeña o nula **también es un resultado válido**.
+- Contraste rápido: predecir la **dirección** del rendimiento de mañana. La tasa de acierto rondará el 50 %.
+- Fischer y Krauss (2018): LSTM para elegir qué acciones del S&P 500 superan a la mediana. Sus beneficios se reducen con costes de transacción y en los años recientes.
+
+**Para casa:** varios horizontes, validación *walk-forward*, otros activos (EUR/USD, bitcoin) o la versión en PyTorch.
+
+## Referencias {.smaller}
+
+- Las ideas teóricas de esta práctica se explican en el [capítulo 9](09-redes-neuronales-recurrentes.html).
+- Chollet, F. (2021). *Deep Learning with Python*, 2.ª ed., cap. de series temporales. Manning.
+- Corsi, F. (2009). A Simple Approximate Long-Memory Model of Realized Volatility. *J. Financial Econometrics*, 7(2), 174–196.
+- Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. *J. Econometrics*, 160(1), 246–256.
+- Diebold, F. X. y Mariano, R. S. (1995). Comparing Predictive Accuracy. *J. Business & Economic Statistics*, 13(3), 253–263.
+- Fischer, T. y Krauss, C. (2018). Deep learning with LSTM networks for financial market predictions. *EJOR*, 270(2), 654–669.
