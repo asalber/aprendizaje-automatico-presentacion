@@ -1,0 +1,30 @@
+% Ejemplo de GRU con una unidad: evolución de las puertas, el candidato y el estado oculto
+% Entrada x_t = (v_t, e_t); z = σ(6e-3), r = σ(3-6e), h~ = tanh(2v + r h_{t-1})
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\usepgfplotslibrary{groupplots}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.4cm},
+  width=12cm, height=4.6cm, xmin=-0.3, xmax=5.3, xtick={0,...,5},
+  grid=major, grid style={gray!20},
+  legend style={at={(1.02,0.5)}, anchor=west, draw=none, font=\small},
+  every axis plot/.append style={thick, mark size=2.2pt}]
+\nextgroupplot[title={\small Puertas}, xticklabels={}, ymin=-0.05, ymax=1.1, ytick={0,0.5,1}]
+  \addplot[red!70!black, mark=*] coordinates {(1,0.953) (2,0.047) (3,0.047) (4,0.953) (5,0.047)};
+  \addlegendentry{actualización $z_t$}
+  \addplot[green!50!black, mark=square*] coordinates {(1,0.047) (2,0.953) (3,0.953) (4,0.047) (5,0.953)};
+  \addlegendentry{reinicio $r_t$}
+\nextgroupplot[title={\small Candidato y estado}, xlabel={paso $t$}, ymin=-1.45, ymax=1.45, ytick={-1,0,1},
+  xticklabels={{$0$},{$1$\\$(1,1)$},{$2$\\$(0,0)$},{$3$\\$(0,0)$},{$4$\\$(-1,1)$},{$5$\\$(0,0)$}},
+  xticklabel style={align=center}]
+  \addplot[gray, dashed, mark=triangle*] coordinates {(1,0.964) (2,0.704) (3,0.699) (4,-0.961) (5,-0.681)};
+  \addlegendentry{candidato $\tilde{h}_t$}
+  \addplot[blue!70!black, mark=*] coordinates {(0,0) (1,0.918) (2,0.908) (3,0.898) (4,-0.873) (5,-0.864)};
+  \addlegendentry{estado $h_t$}
+  \node[font=\small, anchor=south] at (axis cs:1,0.98) {escribe $1$};
+  \node[font=\small, anchor=north] at (axis cs:2.5,0.62) {conserva};
+  \node[font=\small, anchor=north] at (axis cs:4,-1.0) {escribe $-1$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}
