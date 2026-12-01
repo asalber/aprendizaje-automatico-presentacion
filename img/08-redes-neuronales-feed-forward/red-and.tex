@@ -1,0 +1,18 @@
+% Neurona sin capa oculta para aprender AND / OR
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}
+  \node[input neuron] (x1) at (0,1) {$x_1$};
+  \node[input neuron] (x2) at (0,-1) {$x_2$};
+  \node[bias neuron] (b) at (0,2.6) {1};
+  \node[output neuron, minimum size=1.3cm] (o) at (4,0.4) {};
+  \begin{scope}[shift={(o.center)}] \addaxes \sigmoidfunc \end{scope}
+  \draw[conn] (x1) -- (o) node[weight] {$w_1$};
+  \draw[conn] (x2) -- (o) node[midway, below, sloped, font=\small] {$w_2$};
+  \draw[conn] (b) -- (o) node[weight] {$b$};
+  \node[output, right=1.4cm of o] (y) {$\hat{y}$};
+  \draw[conn] (o) -- (y);
+  \node[font=\small, align=center] at (6.2,-1.0) {$z = w_1x_1+w_2x_2+b$\\$\hat{y}=\sigma(z)$};
+\end{tikzpicture}
+\end{document}

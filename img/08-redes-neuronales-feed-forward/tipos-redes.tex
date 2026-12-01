@@ -1,0 +1,43 @@
+% Tres arquitecturas: densa (feed forward), recurrente y convolucional
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[sn/.style={circle, draw, minimum size=0.6cm, inner sep=0}]
+  % ---------- Densa ----------
+  \begin{scope}
+    \foreach \i in {1,...,3}{\node[sn, fill=green!30] (a\i) at (0,-\i) {};}
+    \foreach \i in {1,...,4}{\node[sn, fill=blue!30] (b\i) at (1.5,-\i+0.5) {};}
+    \foreach \i in {1,2}{\node[sn, fill=red!30] (c\i) at (3,-\i-0.5) {};}
+    \foreach \i in {1,...,3}{\foreach \j in {1,...,4}{\draw[conn, gray] (a\i) -- (b\j);}}
+    \foreach \i in {1,...,4}{\foreach \j in {1,2}{\draw[conn, gray] (b\i) -- (c\j);}}
+    \node[font=\bfseries\small, align=center] at (1.5,0.6) {Alimentada hacia delante\\(densa, MLP)};
+    \node[font=\small, align=center] at (1.5,-4.3) {La información fluye\\solo hacia delante};
+  \end{scope}
+  % ---------- Recurrente ----------
+  \begin{scope}[xshift=5.2cm]
+    \foreach \i in {1,...,3}{\node[sn, fill=green!30] (a\i) at (0,-\i) {};}
+    \foreach \i in {1,...,3}{\node[sn, fill=blue!30] (b\i) at (1.5,-\i) {};}
+    \node[sn, fill=red!30] (c1) at (3,-2) {};
+    \foreach \i in {1,...,3}{\foreach \j in {1,...,3}{\draw[conn, gray] (a\i) -- (b\j);}}
+    \foreach \i in {1,...,3}{\draw[conn, gray] (b\i) -- (c1);}
+    \foreach \i in {1,...,3}{\draw[conn, thick, orange!80!black] (b\i.north east) to[out=60, in=0, looseness=6] (b\i.east);}
+    \node[font=\bfseries\small, align=center] at (1.5,0.6) {Recurrente\\(RNN, LSTM, GRU)};
+    \node[font=\small, align=center] at (1.5,-4.3) {Bucles: la salida anterior\\vuelve a entrar (memoria)};
+  \end{scope}
+  % ---------- Convolucional ----------
+  \begin{scope}[xshift=10.4cm]
+    \foreach \i in {1,...,6}{\node[sn, fill=green!30] (a\i) at (0,-\i*0.6+0.1) {};}
+    \foreach \i in {1,...,4}{\node[sn, fill=blue!30] (b\i) at (1.5,-\i*0.6-0.5) {};}
+    \node[sn, fill=red!30] (c1) at (3,-2) {};
+    \foreach \i in {1,...,4}{
+      \pgfmathtruncatemacro{\ia}{\i}\pgfmathtruncatemacro{\ib}{\i+1}\pgfmathtruncatemacro{\ic}{\i+2}
+      \draw[conn, red!70!black] (a\ia) -- (b\i);
+      \draw[conn, blue!70!black] (a\ib) -- (b\i);
+      \draw[conn, green!50!black] (a\ic) -- (b\i);
+      \draw[conn, gray] (b\i) -- (c1);
+    }
+    \node[font=\bfseries\small, align=center] at (1.5,0.6) {Convolucional\\(CNN)};
+    \node[font=\small, align=center] at (1.5,-4.3) {Conexiones locales con\\pesos compartidos (filtro)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

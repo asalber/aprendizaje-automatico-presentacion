@@ -6,13 +6,13 @@
 <script src="09-redes-neuronales-recurrentes_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="09-redes-neuronales-recurrentes_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="09-redes-neuronales-recurrentes_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="09-redes-neuronales-recurrentes_files/libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="09-redes-neuronales-recurrentes_files/libs/quarto-html/quarto-syntax-highlighting-2fa0555fe88427c29efa1b60aaf9e62d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <link href="09-redes-neuronales-recurrentes_files/libs/quarto-contrib/fontawesome6-1.2.0/all.min.css" rel="stylesheet">
 <link href="09-redes-neuronales-recurrentes_files/libs/quarto-contrib/fontawesome6-1.2.0/latex-fontsize.css" rel="stylesheet"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.26">
+  <meta name="generator" content="quarto-1.6.42">
 
   <meta name="author" content="Alfredo Sánchez Alberca &nbsp;   ">
-  <title>Redes Neuronales Recurrentes</title>
+  <title>Redes neuronales recurrentes</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -31,7 +31,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="09-redes-neuronales-recurrentes_files/libs/revealjs/dist/theme/quarto-35595bc4dd5df0fcfcc731e119ff5efb.css">
+  <link rel="stylesheet" href="09-redes-neuronales-recurrentes_files/libs/revealjs/dist/theme/quarto-4f5dab82652355359afb62ff76a15637.css">
   <link href="09-redes-neuronales-recurrentes_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="09-redes-neuronales-recurrentes_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="09-redes-neuronales-recurrentes_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -127,181 +127,351 @@
   </style>
 </head>
 <body class="quarto-light">
+<script src="mathjax-config.js"></script>
   <div class="reveal">
     <div class="slides">
 
 <section id="title-slide" class="center">
-      <img class="title-logo" src="img/logos/sticker.png" width="250" style="float:right">
-        <h1 class="title">Redes Neuronales Recurrentes</h1>
+      <p class="subtitle">Aprendizaje de series temporales con aplicaciones en finanzas</p>
+      <h1 class="title">Redes neuronales recurrentes</h1>
       <p class="author">Alfredo Sánchez Alberca &nbsp; <a href="mailto:asalber@ceu.es"><i class="fa-solid fa-envelope" aria-label="envelope"></i></a> <a href="https://aprendeconalf.bsky.social"><i class="fa-brands fa-bluesky" aria-label="bluesky"></i></a> <a href="https://aprendeconalf.es"><i class="fa-solid fa-home" aria-label="home"></i></a></p>
         <p class="institute">Universidad CEU San Pablo</p>
-      
+          <img class="title-logo" src="img/logos/ceu-san-pablo.png" width="220" style="display:block; margin-top:1em">
+    
   </section>
-<section id="neurona-tradicional-perceptron" class="title-slide slide level2 center">
-<h2>Neurona tradicional (perceptron)</h2>
+<section id="section" class="title-slide slide level2 myblue center" data-background-color="">
+<h2></h2>
+<div class="main-title">
+<p>Series temporales y aprendizaje automático</p>
+</div>
+</section>
 
-<img data-src="img/05-aprendizaje-supervisado/perceptron.svg" class="r-stretch quarto-figure-center"><p class="caption">Neurona tradicional</p></section>
+<section id="qué-es-una-serie-temporal" class="title-slide slide level2 center">
+<h2>¿Qué es una serie temporal?</h2>
+<div id="def-serie-temporal" class="theorem definition">
+<p><span class="theorem-title"><strong>Definición 1 (Serie temporal)</strong></span> Una <em>serie temporal</em> es una sucesión de observaciones ordenadas en el tiempo: <span class="math inline">\(y_1, y_2, \dots, y_T\)</span>.</p>
+</div>
+<ul>
+<li><strong>Tendencia:</strong> evolución a largo plazo.</li>
+<li><strong>Estacionalidad:</strong> patrones que se repiten con un periodo fijo.</li>
+<li><strong>Ruido:</strong> la parte que no se puede explicar.</li>
+</ul>
+<p>Conceptos clave:</p>
+<ul>
+<li><strong>Estacionariedad:</strong> media, varianza y autocorrelación constantes en el tiempo.</li>
+<li><strong>Autocorrelación:</strong> <span class="math inline">\(\rho_k = \operatorname{corr}(y_t, y_{t-k})\)</span>, cuánto se parece la serie a sí misma desplazada <span class="math inline">\(k\)</span> pasos.</li>
+</ul>
+<aside class="notes">
+<p>Mostrar un ejemplo con tendencia y estacionalidad (por ejemplo pasajeros aéreos) y otro financiero.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+
+<section id="hechos-estilizados-de-las-series-financieras" class="title-slide slide level2 center">
+<h2>Hechos estilizados de las series financieras</h2>
+<ul>
+<li>Los <strong>rendimientos</strong> son casi impredecibles: autocorrelación cercana a cero.</li>
+<li>Tienen <strong>colas pesadas</strong>: los movimientos extremos son más frecuentes que en una normal.</li>
+<li>La <strong>volatilidad se agrupa</strong>: a días agitados les siguen días agitados.</li>
+<li>Por tanto, <span class="math inline">\(|r_t|\)</span> y <span class="math inline">\(r_t^2\)</span> sí tienen autocorrelación, y mucha memoria.</li>
+</ul>
+<div class="fragment">
+<blockquote>
+<p>Consecuencia: predecir el precio de mañana es casi imposible; predecir <strong>cuánto se moverá</strong> es más razonable.</p>
+</blockquote>
+</div>
+</section>
+
+<section id="de-serie-temporal-a-problema-supervisado" class="title-slide slide level2 center">
+<h2>De serie temporal a problema supervisado</h2>
+<p>Con una <strong>ventana deslizante</strong> de longitud <span class="math inline">\(L\)</span> y horizonte <span class="math inline">\(h\)</span>:</p>
+<p><span class="math display">\[
+\underbrace{(y_{t-L+1}, \dots, y_t)}_{\text{entrada } \mathbf{x}_t} \;\longrightarrow\; \underbrace{y_{t+h}}_{\text{objetivo}}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Muestra</th>
+<th>Entrada</th>
+<th>Objetivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(y_1, \dots, y_L\)</span></td>
+<td><span class="math inline">\(y_{L+h}\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(y_2, \dots, y_{L+1}\)</span></td>
+<td><span class="math inline">\(y_{L+1+h}\)</span></td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>Las muestras consecutivas <strong>se solapan</strong>: no son independientes.</p>
+</section>
+
+<section id="por-qué-no-basta-una-red-densa" class="title-slide slide level2 center">
+<h2>¿Por qué no basta una red densa?</h2>
+<ul>
+<li>Necesita un <strong>tamaño de entrada fijo</strong>.</li>
+<li>Trata cada posición de la ventana con <strong>pesos distintos</strong>: no sabe que el paso 3 y el paso 4 son “lo mismo, un día después”.</li>
+<li>No tiene <strong>memoria</strong> más allá de la ventana.</li>
+</ul>
+<p>Queremos un modelo que:</p>
+<ol type="1">
+<li>Procese la secuencia <strong>paso a paso</strong>.</li>
+<li><strong>Comparta pesos</strong> entre pasos.</li>
+<li>Mantenga un <strong>resumen</strong> de lo visto hasta ahora.</li>
+</ol>
+<div class="fragment">
+<p>Eso es una <strong>red neuronal recurrente</strong>. Las redes densas y su entrenamiento se explican en el <a href="08-redes-neuronales-feed-forward.html">capítulo 8</a>.</p>
+<p><span class="mygray" style="font-size:0.7em">Hyndman y Athanasopoulos, <em>FPP3</em>, caps. 2 y 9 · d2l.ai, sección 9.1</span></p>
+</div>
+</section>
+
+<section id="section-1" class="title-slide slide level2 myblue center" data-background-color="">
+<h2></h2>
+<div class="main-title">
+<p>La red recurrente simple</p>
+</div>
+</section>
+
+<section id="neurona-tradicional-perceptrón" class="title-slide slide level2 center">
+<h2>Neurona tradicional (perceptrón)</h2>
+
+<img data-src="img/08-redes-neuronales-feed-forward/perceptron.svg" style="width:75.0%" class="r-stretch"><p>La salida depende <strong>solo de la entrada actual</strong>: la neurona no tiene memoria.</p>
+</section>
 
 <section>
 <section id="neurona-recurrente" class="title-slide slide level2 center">
 <h2>Neurona recurrente</h2>
-<p>Una neurona recurrente recibe un vector de entrada <span class="math inline">\(x_t\)</span> y un estado oculto previo <span class="math inline">\(h_{t-1}\)</span>.</p>
-<p>Actualización típica: <span class="math display">\[
-  h_t = f(W_{hx}x_t + W_{hh}h_{t-1} + b_h), \quad
-  y_t = g(W_{yh}h_t + b_y)
-  \]</span></p>
-<p>La <em>función de activación</em> <span class="math inline">\(f\)</span> suele ser <span class="math inline">\(\tanh\)</span> o ReLU.</p>
-<p>La función de salida <span class="math inline">\(g\)</span> depende de la tarea (identidad para regresión, softmax para clasificación).</p>
-</section>
-<section class="slide level3">
-
-
-<img data-src="img/09-redes-neuronales-recurrentes/neurona-recurrente.svg" class="r-stretch quarto-figure-center"><p class="caption">Neurona recurrente</p></section>
-<section class="slide level3">
-
-
-<img data-src="img/09-redes-neuronales-recurrentes/despliegue-red-neuronal-recurrente.svg" class="r-stretch quarto-figure-center"><p class="caption">Despliegue temporal de una red neuronal recurrente</p></section>
-<section id="memoria-del-estado-oculto" class="slide level3">
-<h3>Memoria del estado oculto</h3>
-<p>El estado tiene memoria: <span class="math inline">\(h_t\)</span> acumula efectos de entradas previas.</p>
-<p>Sensibilidad temporal:</p>
-<ul>
-<li>Inicialización ortogonal o uniforme evita explosiones iniciales.</li>
-<li>Escalar la entrada y normalizar mantiene la señal en rango de la activación.</li>
-</ul>
-<p>La longitud de dependencia útil decrece con la profundidad temporal por desvanecimiento/explosión del gradiente.</p>
-</section>
-<section id="función-de-pérdida" class="slide level3">
-<h3>Función de pérdida</h3>
-<p>Para series etiquetadas se suman pérdidas por paso <span class="math display">\[
-  \mathcal{L} = \sum_{t=1}^T \ell(y_t, \hat{y}_t)
-  \]</span> donde <span class="math inline">\(\hat{y}_t\)</span> es la predicción del modelo y <span class="math inline">\(\ell\)</span> la pérdida apropiada (MSE, cross-entropy).</p>
-<p>En tareas many-to-one (p.&nbsp;ej. clasificación de secuencia) se suele usar solo la pérdida del último paso.</p>
-</section>
-<section id="retropropagación-en-el-tiempo-bptt" class="slide level3">
-<h3>Retropropagación en el tiempo (BPTT)</h3>
-<p>El gradiente de <span class="math inline">\(\mathcal{L}\)</span> respecto a <span class="math inline">\(W_{hh}\)</span> acumula términos de todos los pasos <span class="math display">\[
-  \nabla_{W_{hh}}\mathcal{L} = \sum_{t=1}^T \left(\frac{\partial \mathcal{L}}{\partial h_t}
-  \prod_{k=1}^t \frac{\partial h_k}{\partial h_{k-1}}\right)\frac{\partial h_{t-1}}{\partial W_{hh}}
-  \]</span></p>
-<p>Los productos repetidos de jacobianos pueden:</p>
-<ul>
-<li>Desvanecerse (<span class="math inline">\(\|\partial h_k/\partial h_{k-1}\| &lt; 1\)</span>) → memoria corta.</li>
-<li>Explotar (<span class="math inline">\(\|\partial h_k/\partial h_{k-1}\| &gt; 1\)</span>) → entrenamiento inestable.</li>
-</ul>
-<p>BPTT truncado limita la retropropagación a <span class="math inline">\(K\)</span> pasos para reducir coste y estabilizar el gradiente.</p>
-</section></section>
-<section>
-<section id="arquitecturas" class="title-slide slide level2 center">
-<h2>Arquitecturas</h2>
-
-</section>
-<section id="patrones-de-entradasalida" class="slide level3">
-<h3>Patrones de entrada/salida</h3>
-<ul>
-<li>Uno a muchos: generar secuencias a partir de un contexto (p.&nbsp;ej. captioning).</li>
-<li>Muchos a uno: clasificación de secuencias (sentimiento, intención).</li>
-<li>Muchos a muchos sin desfase: etiquetado por paso (POS tagging).</li>
-<li>Muchos a muchos con desfase: traducción seq2seq (codificador-decodificador).</li>
-</ul>
-</section>
-<section id="rnn-profundas" class="slide level3">
-<h3>RNN profundas</h3>
-<p>Apilan capas recurrentes para ampliar capacidad.</p>
-<p><span class="math display">\[
-h_t^{(l)} = \phi(W^{(l)}_{xh} h_t^{(l-1)} + W^{(l)}_{hh} h_{t-1}^{(l)} + b^{(l)})
+<div id="def-neurona-recurrente" class="theorem definition">
+<p><span class="theorem-title"><strong>Definición 2 (Neurona recurrente (red de Elman))</strong></span> Una <em>neurona recurrente</em> recibe en cada paso <span class="math inline">\(t\)</span> un vector de entrada <span class="math inline">\(x_t\)</span> y su propio <strong>estado oculto</strong> del paso anterior <span class="math inline">\(h_{t-1}\)</span>: <span class="math display">\[
+h_t = f\left(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\right),
+\qquad
+\hat{y}_t = g\left(W_{hy}\, h_t + b_y\right)
 \]</span></p>
-<p>La normalización recurrente (LayerNorm/WeightNorm) ayuda a estabilizar capas profundas.</p>
+</div>
+<ul>
+<li>La <em>función de activación</em> <span class="math inline">\(f\)</span> suele ser <span class="math inline">\(\tanh\)</span> o ReLU.</li>
+<li>La <em>función de salida</em> <span class="math inline">\(g\)</span> depende de la tarea: identidad para regresión, softmax para clasificación.</li>
+<li>Los pesos <span class="math inline">\(W_{xh}, W_{hh}, W_{hy}\)</span> son <strong>los mismos en todos los pasos</strong>.</li>
+</ul>
+<p><span class="mygray" style="font-size:0.7em">Elman (1990), <em>Finding Structure in Time</em></span></p>
 </section>
-<section id="problemas-de-gradiente" class="slide level3">
-<h3>Problemas de gradiente</h3>
+<section id="esquema-de-la-neurona-recurrente" class="slide level3">
+<h3>Esquema de la neurona recurrente</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/neurona-recurrente.svg" style="width:95.0%" class="r-stretch"></section>
+<section id="desenrollado-en-el-tiempo" class="slide level3">
+<h3>Desenrollado en el tiempo</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/rnn-desenrollada.svg" style="width:90.0%" class="r-stretch"><p>Una RNN desenrollada es una red profunda de <span class="math inline">\(T\)</span> capas <strong>con pesos compartidos</strong>.</p>
+</section></section>
+<section id="memoria-del-estado-oculto" class="title-slide slide level2 center">
+<h2>Memoria del estado oculto</h2>
 <ul>
-<li>Desvanecimiento: activaciones saturadas (sigmoide), valores propios <span class="math inline">\(&lt; 1\)</span> en <span class="math inline">\(W_{hh}\)</span>.</li>
-<li>Explosión: valores propios <span class="math inline">\(&gt; 1\)</span> o secuencias largas; mitigación con clipping.</li>
-<li>Soluciones:
+<li>El estado tiene <strong>memoria</strong>: <span class="math inline">\(h_t\)</span> acumula los efectos de las entradas previas <span class="math inline">\(x_1, \dots, x_t\)</span>.</li>
+<li>Sensibilidad a la escala:
 <ul>
-<li>Funciones <span class="math inline">\(\tanh\)</span> o ReLU con inicialización ortogonal.</li>
-<li>Clipping de norma global del gradiente.</li>
-<li>Unidades con compuertas (LSTM, GRU) que controlan flujo de información.</li>
+<li>Una inicialización ortogonal o uniforme de los pesos evita explosiones iniciales.</li>
+<li>Escalar y normalizar las entradas mantiene la señal en el rango útil de la activación.</li>
 </ul></li>
+<li>La longitud de las dependencias que se pueden aprender <strong>decrece</strong> con la distancia temporal por el desvanecimiento o la explosión del gradiente.</li>
+</ul>
+</section>
+
+<section id="patrones-de-entrada-y-salida" class="title-slide slide level2 center">
+<h2>Patrones de entrada y salida</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Configuración</th>
+<th>Entrada → salida</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Uno a muchos</td>
+<td>valor → secuencia</td>
+<td>Generar una secuencia a partir de un contexto (descripción de imágenes)</td>
+</tr>
+<tr class="even">
+<td>Muchos a uno</td>
+<td>secuencia → valor</td>
+<td>Clasificar una secuencia, predecir la volatilidad del mes siguiente</td>
+</tr>
+<tr class="odd">
+<td>Muchos a muchos sincronizado</td>
+<td>secuencia → secuencia (misma longitud)</td>
+<td>Etiquetar cada día como alcista o bajista</td>
+</tr>
+<tr class="even">
+<td>Muchos a muchos con desfase</td>
+<td>secuencia → secuencia (otra longitud)</td>
+<td>Traducción, predecir los próximos 5 días (codificador-decodificador)</td>
+</tr>
+</tbody>
+</table>
+<p>En la práctica usaremos <strong>muchos a uno</strong>.</p>
+</section>
+
+<section id="función-de-pérdida" class="title-slide slide level2 center">
+<h2>Función de pérdida</h2>
+<p>Para secuencias etiquetadas en cada paso se suman las pérdidas de todos los pasos: <span class="math display">\[
+\mathcal{L} = \sum_{t=1}^T \ell(y_t, \hat{y}_t)
+\]</span> donde <span class="math inline">\(\hat{y}_t\)</span> es la predicción del modelo y <span class="math inline">\(\ell\)</span> la pérdida apropiada (error cuadrático, entropía cruzada).</p>
+<p>En tareas <strong>muchos a uno</strong> (por ejemplo, clasificar una secuencia) se usa solo la pérdida del último paso: <span class="math inline">\(\mathcal{L} = \ell(y_T, \hat{y}_T)\)</span>.</p>
+</section>
+
+<section>
+<section id="retropropagación-a-través-del-tiempo-bptt" class="title-slide slide level2 center">
+<h2>Retropropagación a través del tiempo (BPTT)</h2>
+<p>Es la retropropagación del <a href="08-redes-neuronales-feed-forward.html">capítulo 8</a> aplicada a la <strong>red desenrollada</strong>:</p>
+<ol type="1">
+<li><strong>Desenrollar</strong> la red durante los <span class="math inline">\(T\)</span> pasos de la secuencia.</li>
+<li><strong>Paso hacia delante:</strong> calcular y <strong>guardar</strong> los estados <span class="math inline">\(h_1, \dots, h_T\)</span>, las salidas <span class="math inline">\(\hat{y}_t\)</span> y la pérdida <span class="math inline">\(\mathcal{L} = \sum_t \ell_t\)</span>.</li>
+<li><strong>Paso hacia atrás:</strong> propagar el gradiente desde <span class="math inline">\(t = T\)</span> hasta <span class="math inline">\(t = 1\)</span>.</li>
+<li><strong>Sumar</strong> las contribuciones de todos los pasos: como los pesos se comparten, el gradiente de cada peso es la suma de sus gradientes en cada paso.</li>
+</ol>
+<p><span class="mygray" style="font-size:0.7em">Werbos (1990), <em>Backpropagation through time: what it does and how to do it</em></span></p>
+</section>
+<section id="flujo-del-gradiente" class="slide level3">
+<h3>Flujo del gradiente</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/bptt.svg" style="width:75.0%" class="r-stretch"><p>El estado <span class="math inline">\(h_t\)</span> influye en la pérdida por <strong>dos caminos</strong>: a través de su salida <span class="math inline">\(\hat{y}_t\)</span> y a través del estado siguiente <span class="math inline">\(h_{t+1}\)</span>.</p>
+</section>
+<section id="notación" class="slide level3">
+<h3>Notación</h3>
+<p>Para una red de Elman con salida lineal:</p>
+<p><span class="math display">\[
+a_t = W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h, \qquad h_t = \tanh(a_t), \qquad \hat{y}_t = W_{hy}\, h_t + b_y
+\]</span></p>
+<ul>
+<li><span class="math inline">\(a_t\)</span> es la <strong>entrada neta</strong> de la capa oculta en el paso <span class="math inline">\(t\)</span>.</li>
+<li><span class="math inline">\(\delta_t = \dfrac{\partial \mathcal{L}}{\partial a_t}\)</span> es el <strong>error</strong> de la capa oculta en el paso <span class="math inline">\(t\)</span>, igual que en la retropropagación de una red densa.</li>
+<li><span class="math inline">\(\dfrac{\partial \ell_t}{\partial \hat{y}_t}\)</span> es el error de la salida. Con error cuadrático <span class="math inline">\(\ell_t = \tfrac{1}{2}\|\hat{y}_t - y_t\|^2\)</span> vale <span class="math inline">\(\hat{y}_t - y_t\)</span>.</li>
+</ul>
+</section>
+<section id="el-gradiente-del-estado-oculto" class="slide level3">
+<h3>El gradiente del estado oculto</h3>
+<p>Se calcula <strong>hacia atrás</strong>, empezando por el último paso:</p>
+<p><span class="math display">\[
+\frac{\partial \mathcal{L}}{\partial h_t} = \underbrace{W_{hy}^{\top}\, \frac{\partial \ell_t}{\partial \hat{y}_t}}_{\text{a través de } \hat{y}_t} + \underbrace{W_{hh}^{\top}\, \delta_{t+1}}_{\text{a través de } h_{t+1}},
+\qquad
+\delta_t = \left(1 - h_t^2\right) \odot \frac{\partial \mathcal{L}}{\partial h_t}
+\]</span></p>
+<ul>
+<li>En el último paso no hay estado siguiente: <span class="math inline">\(\delta_{T+1} = 0\)</span>.</li>
+<li><span class="math inline">\(1 - h_t^2\)</span> es la derivada de <span class="math inline">\(\tanh\)</span> en <span class="math inline">\(a_t\)</span>.</li>
+<li>En una tarea <strong>muchos a uno</strong> solo hay pérdida en el último paso, así que <span class="math inline">\(\partial \ell_t / \partial \hat{y}_t = 0\)</span> para <span class="math inline">\(t &lt; T\)</span>: el error llega a los pasos anteriores solo por el camino recurrente.</li>
+</ul>
+</section>
+<section id="gradientes-de-los-pesos" class="slide level3">
+<h3>Gradientes de los pesos</h3>
+<p>Cada peso acumula su gradiente en <strong>todos los pasos</strong>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial W_{hy}} &amp;= \sum_{t=1}^{T} \frac{\partial \ell_t}{\partial \hat{y}_t}\, h_t^{\top}, &amp;
+\frac{\partial \mathcal{L}}{\partial b_y} &amp;= \sum_{t=1}^{T} \frac{\partial \ell_t}{\partial \hat{y}_t}, \\
+\frac{\partial \mathcal{L}}{\partial W_{xh}} &amp;= \sum_{t=1}^{T} \delta_t\, x_t^{\top}, &amp;
+\frac{\partial \mathcal{L}}{\partial b_h} &amp;= \sum_{t=1}^{T} \delta_t, \\
+\frac{\partial \mathcal{L}}{\partial W_{hh}} &amp;= \sum_{t=1}^{T} \delta_t\, h_{t-1}^{\top}. &amp;&amp;
+\end{aligned}
+\]</span></p>
+<p>Es la misma regla que en una red densa (“error × entrada de la conexión”), sumada sobre los pasos.</p>
+</section>
+<section id="el-algoritmo-bptt" class="slide level3">
+<h3>El algoritmo BPTT</h3>
+<ol type="1">
+<li><strong>Hacia delante:</strong> con <span class="math inline">\(h_0 = 0\)</span>, para <span class="math inline">\(t = 1, \dots, T\)</span> calcular y guardar <span class="math inline">\(a_t\)</span>, <span class="math inline">\(h_t\)</span>, <span class="math inline">\(\hat{y}_t\)</span> y <span class="math inline">\(\ell_t\)</span>.</li>
+<li><strong>Inicializar</strong> a cero los gradientes acumulados y <span class="math inline">\(\delta_{T+1} = 0\)</span>.</li>
+<li><strong>Hacia atrás:</strong> para <span class="math inline">\(t = T, T-1, \dots, 1\)</span>:
+<ul>
+<li>Calcular <span class="math inline">\(\dfrac{\partial \mathcal{L}}{\partial h_t}\)</span> y <span class="math inline">\(\delta_t\)</span>.</li>
+<li>Sumar las contribuciones del paso <span class="math inline">\(t\)</span> a los gradientes de <span class="math inline">\(W_{hy}, W_{xh}, W_{hh}\)</span> y los sesgos.</li>
+</ul></li>
+<li><strong>Actualizar</strong> los pesos con descenso del gradiente o con otro optimizador (Adam, RMSProp).</li>
+</ol>
+<div class="fragment">
+<p>El coste en tiempo y en memoria crece <strong>linealmente con <span class="math inline">\(T\)</span></strong>: hay que guardar todos los estados del paso hacia delante.</p>
+</div>
+</section>
+<section id="visión-global-suma-sobre-caminos" class="slide level3">
+<h3>Visión global: suma sobre caminos</h3>
+<p>Si se desenrolla la recurrencia de <span class="math inline">\(\delta_t\)</span>, el gradiente de <span class="math inline">\(W_{hh}\)</span> queda como una suma sobre <strong>todos los caminos</strong> desde cada pérdida <span class="math inline">\(\ell_t\)</span> hasta cada paso anterior <span class="math inline">\(k \le t\)</span>:</p>
+<p><span class="math display">\[
+\frac{\partial \mathcal{L}}{\partial W_{hh}} = \sum_{t=1}^{T} \sum_{k=1}^{t} \frac{\partial \ell_t}{\partial h_t}\, \frac{\partial h_t}{\partial h_k}\, \frac{\partial^{+} h_k}{\partial W_{hh}}
+\]</span></p>
+<p>donde <span class="math inline">\(\partial^{+} h_k / \partial W_{hh}\)</span> es la derivada inmediata, tomando <span class="math inline">\(h_{k-1}\)</span> como constante.</p>
+<ul>
+<li>El término <span class="math inline">\(\dfrac{\partial h_t}{\partial h_k}\)</span> mide cuánto influye el estado del paso <span class="math inline">\(k\)</span> en el del paso <span class="math inline">\(t\)</span>.</li>
+<li>Es un <strong>producto de <span class="math inline">\(t - k\)</span> jacobianos</strong>: de ahí vienen los problemas de los gradientes.</li>
+</ul>
+</section>
+<section id="bptt-truncada" class="slide level3">
+<h3>BPTT truncada</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/bptt-truncada.svg" style="width:85.0%" class="r-stretch"><ul>
+<li>La secuencia se divide en <strong>tramos de <span class="math inline">\(K\)</span> pasos</strong>.</li>
+<li>El <strong>estado</strong> pasa de un tramo al siguiente, pero el <strong>gradiente</strong> solo se propaga dentro de cada tramo.</li>
+<li>Reduce la memoria y el coste a <span class="math inline">\(K\)</span> pasos y estabiliza el entrenamiento.</li>
+<li>A cambio, el gradiente no puede capturar dependencias de más de <span class="math inline">\(K\)</span> pasos.</li>
 </ul>
 </section></section>
 <section>
-<section id="unidades-con-compuertas" class="title-slide slide level2 center">
-<h2>Unidades con compuertas</h2>
-
-</section>
-<section id="lstm-long-short-term-memory" class="slide level3">
-<h3>LSTM (Long Short-Term Memory)</h3>
-<p>Ecuaciones por paso <span class="math inline">\(t\)</span> <span class="math display">\[
-  \begin{aligned}
-  f_t &amp;= \sigma(W_f x_t + U_f h_{t-1} + b_f) &amp;&amp; \text{(puerta de olvido)}\\
-  i_t &amp;= \sigma(W_i x_t + U_i h_{t-1} + b_i) &amp;&amp; \text{(puerta de entrada)}\\
-  \tilde{c}_t &amp;= \tanh(W_c x_t + U_c h_{t-1} + b_c) &amp;&amp; \text{(candidata)}\\
-  c_t &amp;= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t &amp;&amp; \text{(estado de celda)}\\
-  o_t &amp;= \sigma(W_o x_t + U_o h_{t-1} + b_o) &amp;&amp; \text{(puerta de salida)}\\
-  h_t &amp;= o_t \odot \tanh(c_t) &amp;&amp; \text{(estado oculto)}
-  \end{aligned}
-  \]</span></p>
-<p>El estado de celda <span class="math inline">\(c_t\)</span> crea un camino aditivo que preserva gradiente en el tiempo.</p>
-</section>
-<section class="slide level3">
-
-
-<img data-src="img/09-redes-neuronales-recurrentes/neurona-lstm.png" class="r-stretch quarto-figure-center"><p class="caption">Neurona LSTM</p></section>
-<section id="gru-gated-recurrent-unit" class="slide level3">
-<h3>GRU (Gated Recurrent Unit)</h3>
-<p>Mezcla compuertas y estado <span class="math display">\[
-  \begin{aligned}
-  z_t &amp;= \sigma(W_z x_t + U_z h_{t-1} + b_z) &amp;&amp; \text{(actualización)}\\
-  r_t &amp;= \sigma(W_r x_t + U_r h_{t-1} + b_r) &amp;&amp; \text{(reinicio)}\\
-  \tilde{h}_t &amp;= \tanh(W_h x_t + U_h (r_t \odot h_{t-1}) + b_h)\\
-  h_t &amp;= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t
-  \end{aligned}
-  \]</span></p>
-<p>Menos parámetros que LSTM, rendimiento similar en muchas tareas.</p>
-</section>
-<section class="slide level3">
-
-
-<img data-src="img/09-redes-neuronales-recurrentes/neurona-gru.png" class="r-stretch quarto-figure-center"><p class="caption">Neurona GRU</p></section></section>
-<section>
-<section id="estabilidad-y-regularización" class="title-slide slide level2 center">
-<h2>Estabilidad y regularización</h2>
-
-</section>
-<section id="técnicas-habituales" class="slide level3">
-<h3>Técnicas habituales</h3>
+<section id="el-problema-de-los-gradientes" class="title-slide slide level2 center">
+<h2>El problema de los gradientes</h2>
+<p>El gradiente que viaja del paso <span class="math inline">\(t\)</span> al paso <span class="math inline">\(k &lt; t\)</span> contiene un <strong>producto de jacobianos</strong>:</p>
+<p><span class="math display">\[
+\frac{\partial h_t}{\partial h_k} = \prod_{i=k+1}^{t} \frac{\partial h_i}{\partial h_{i-1}} = \prod_{i=k+1}^{t} \operatorname{diag}\!\left(1 - h_i^2\right) W_{hh}
+\]</span></p>
 <ul>
-<li><p>Inicialización ortogonal en <span class="math inline">\(W_{hh}\)</span> y Xavier/He en <span class="math inline">\(W_{xh}\)</span>.</p></li>
-<li><p>Apagado recurrente: se aplica la misma máscara en el tiempo.</p></li>
-<li><p>Clipping de gradiente: limitar norma <span class="math inline">\(L_2\)</span> o valor absoluto.</p></li>
-<li><p>Regularización <span class="math inline">\(L_2\)</span> y early stopping con validación temporal (ventanas consecutivas).</p></li>
-<li><p>Cuadrado medio de errores en regresión y entropía cruzada en<br>
-clasificación secuencial.</p></li>
+<li>Si las normas son <span class="math inline">\(&lt; 1\)</span>, el gradiente <strong>se desvanece</strong>: memoria corta. Se agrava con activaciones saturadas (sigmoide) y valores propios de <span class="math inline">\(W_{hh}\)</span> menores que 1.</li>
+<li>Si son <span class="math inline">\(&gt; 1\)</span>, el gradiente <strong>explota</strong>: entrenamiento inestable. Ocurre con valores propios de <span class="math inline">\(W_{hh}\)</span> mayores que 1 y secuencias largas.</li>
 </ul>
+<p><span class="mygray" style="font-size:0.7em">Bengio, Simard y Frasconi (1994) · Goodfellow et al., secciones 10.1, 10.2 y 10.7 · d2l.ai, 9.4–9.7</span></p>
 </section>
-<section id="diseño-de-ventanas-para-series" class="slide level3">
-<h3>Diseño de ventanas para series</h3>
+<section id="soluciones" class="slide level3">
+<h3>Soluciones</h3>
 <ul>
-<li><p>Longitud de ventana <span class="math inline">\(L\)</span>: suficiente para capturar la estacionalidad o dependencia.</p></li>
-<li><p>Paso (stride) <span class="math inline">\(s\)</span>: controla solapamiento; stride pequeño → más muestras pero más correlación.</p></li>
-<li><p>Normalizar por ventana o globalmente para evitar drift numérico.</p></li>
+<li>Activaciones <span class="math inline">\(\tanh\)</span> o ReLU con <strong>inicialización ortogonal</strong> de <span class="math inline">\(W_{hh}\)</span>.</li>
+<li><strong>Recorte del gradiente</strong> (<em>gradient clipping</em>) por norma global: remedio para la explosión.</li>
+<li><strong>Unidades con compuertas</strong> (LSTM, GRU) que controlan el flujo de información: remedio para el desvanecimiento.</li>
 </ul>
 </section></section>
 <section>
 <section id="ejemplo-numérico-de-actualización-de-pesos" class="title-slide slide level2 center">
 <h2>Ejemplo numérico de actualización de pesos</h2>
 <ul>
-<li>Una sola neurona recurrente con función de activación <span class="math inline">\(f = \tanh\)</span>, sin sesgos</li>
-</ul>
-<p><span class="math display">\[
-h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1}),\quad y_t = h_t
-\]</span></p>
-<ul>
-<li><p>Secuencia de entrada de dos pasos: <span class="math inline">\(x_1 = 1,\; x_2 = -1\)</span>. Objetivo en el segundo paso <span class="math inline">\(y_2 = 0.2\)</span>.</p></li>
-<li><p>Pesos iniciales: <span class="math inline">\(W_{xh} = 0.5,\; W_{hh} = 0.1\)</span>.</p></li>
-<li><p>Estado inicial <span class="math inline">\(h_0 = 0\)</span>.</p></li>
+<li>Una sola neurona recurrente con activación <span class="math inline">\(f = \tanh\)</span>, sin sesgos y salida <span class="math inline">\(\hat{y}_t = h_t\)</span>: <span class="math display">\[
+h_t = \tanh(W_{xh}\, x_t + W_{hh}\, h_{t-1})
+\]</span></li>
+<li>Secuencia de entrada de dos pasos: <span class="math inline">\(x_1 = 1,\; x_2 = -1\)</span>. Objetivo solo en el segundo paso: <span class="math inline">\(y_2 = 0.2\)</span>.</li>
+<li>Pesos iniciales: <span class="math inline">\(W_{xh} = 0.5,\; W_{hh} = 0.1\)</span>. Estado inicial <span class="math inline">\(h_0 = 0\)</span>.</li>
+<li>Pérdida: <span class="math inline">\(\mathcal{L} = \tfrac{1}{2}(h_2 - y_2)^2\)</span>.</li>
 </ul>
 </section>
 <section id="paso-hacia-delante" class="slide level3">
@@ -309,44 +479,351 @@ h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1}),\quad y_t = h_t
 <ul>
 <li><span class="math inline">\(a_1 = 0.5 \cdot 1 + 0.1 \cdot 0 = 0.5 \ \Rightarrow\ h_1 = \tanh(0.5) \approx 0.462\)</span></li>
 <li><span class="math inline">\(a_2 = 0.5 \cdot (-1) + 0.1 \cdot 0.462 = -0.454 \ \Rightarrow\ h_2 = \tanh(-0.454) \approx -0.426\)</span></li>
-<li>Pérdida (MSE solo en <span class="math inline">\(t=2\)</span>): <span class="math inline">\(\mathcal{L} = \tfrac{1}{2}(h_2 - y_2)^2 = 0.5 \cdot (-0.426 - 0.2)^2 \approx 0.195\)</span></li>
+<li>Pérdida: <span class="math inline">\(\mathcal{L} = 0.5 \cdot (-0.426 - 0.2)^2 \approx 0.195\)</span></li>
 </ul>
 </section>
-<section id="gradientes-por-bptt-2-pasos" class="slide level3">
-<h3>Gradientes por BPTT (2 pasos)</h3>
+<section id="paso-hacia-atrás-bptt-con-2-pasos" class="slide level3">
+<h3>Paso hacia atrás (BPTT con 2 pasos)</h3>
 <ul>
-<li>Derivadas locales: <span class="math inline">\(\frac{\partial \mathcal{L}}{\partial h_2} = h_2 - y_2 \approx -0.626\)</span>; <span class="math inline">\(\frac{\partial h_2}{\partial a_2} = 1 - \tanh^2(a_2) \approx 0.819\)</span>.</li>
-<li>Influencia a <span class="math inline">\(t=2\)</span>: <span class="math inline">\(\frac{\partial \mathcal{L}}{\partial W_{xh}} = \frac{\partial \mathcal{L}}{\partial h_2}\frac{\partial h_2}{\partial a_2} x_2 \approx 0.512\)</span>; <span class="math inline">\(\frac{\partial \mathcal{L}}{\partial W_{hh}} \approx -0.236\)</span>.</li>
-<li>Propagación a <span class="math inline">\(t=1\)</span>: <span class="math inline">\(\frac{\partial \mathcal{L}}{\partial h_1} = \frac{\partial \mathcal{L}}{\partial h_2} W_{hh} \frac{\partial h_2}{\partial a_2} \approx -0.051\)</span>.</li>
-<li>Derivada en <span class="math inline">\(t=1\)</span>: <span class="math inline">\(\frac{\partial h_1}{\partial a_1} = 1 - \tanh^2(0.5) \approx 0.787 \Rightarrow \frac{\partial \mathcal{L}}{\partial W_{xh}} = \frac{\partial \mathcal{L}}{\partial h_1}\frac{\partial h_1}{\partial a_1} x_1 \approx -0.040\)</span>.</li>
-<li>Gradientes totales: <span class="math inline">\(\nabla_{W_{xh}} \mathcal{L} \approx 0.472\)</span>; <span class="math inline">\(\nabla_{W_{hh}} \mathcal{L} \approx -0.236\)</span>.</li>
+<li>Error en <span class="math inline">\(t=2\)</span>: <span class="math inline">\(\delta_2 = \dfrac{\partial \mathcal{L}}{\partial a_2} = (h_2 - y_2)(1 - h_2^2) \approx -0.626 \cdot 0.819 \approx -0.512\)</span></li>
+<li>Error propagado a <span class="math inline">\(t=1\)</span>: <span class="math inline">\(\delta_1 = \dfrac{\partial \mathcal{L}}{\partial a_1} = \delta_2\, W_{hh}\, (1 - h_1^2) \approx -0.512 \cdot 0.1 \cdot 0.787 \approx -0.040\)</span></li>
+<li>Cada peso suma sus contribuciones en los dos pasos:</li>
 </ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(t = 2\)</span></th>
+<th><span class="math inline">\(t = 1\)</span></th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\dfrac{\partial \mathcal{L}}{\partial W_{xh}} = \sum_t \delta_t\, x_t\)</span></td>
+<td><span class="math inline">\(-0.512 \cdot (-1) = 0.512\)</span></td>
+<td><span class="math inline">\(-0.040 \cdot 1 = -0.040\)</span></td>
+<td><span class="math inline">\(0.472\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\dfrac{\partial \mathcal{L}}{\partial W_{hh}} = \sum_t \delta_t\, h_{t-1}\)</span></td>
+<td><span class="math inline">\(-0.512 \cdot 0.462 = -0.236\)</span></td>
+<td><span class="math inline">\(-0.040 \cdot 0 = 0\)</span></td>
+<td><span class="math inline">\(-0.236\)</span></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="actualización-descenso-del-gradiente" class="slide level3">
 <h3>Actualización (descenso del gradiente)</h3>
-<ul>
-<li>Con tasa de aprendizaje <span class="math inline">\(\eta = 0.1\)</span>:
+<p>Con tasa de aprendizaje <span class="math inline">\(\eta = 0.1\)</span>:</p>
 <ul>
 <li><span class="math inline">\(W_{xh} \leftarrow 0.5 - 0.1 \cdot 0.472 \approx 0.453\)</span></li>
 <li><span class="math inline">\(W_{hh} \leftarrow 0.1 - 0.1 \cdot (-0.236) \approx 0.124\)</span></li>
-</ul></li>
-<li>Tras la actualización, la señal recurrente (peso <span class="math inline">\(W_{hh}\)</span>) aumenta ligeramente para corregir el error en el segundo paso.</li>
+</ul>
+<div class="fragment">
+<p>Tras la actualización, el peso recurrente <span class="math inline">\(W_{hh}\)</span> aumenta ligeramente: la red da más importancia al paso anterior para corregir el error del segundo paso.</p>
+</div>
+</section></section>
+<section id="rnn-profundas" class="title-slide slide level2 center">
+<h2>RNN profundas</h2>
+<p>Se apilan varias capas recurrentes para aumentar la capacidad. La capa <span class="math inline">\(l\)</span> recibe como entrada la secuencia de estados de la capa <span class="math inline">\(l-1\)</span>:</p>
+<p><span class="math display">\[
+h_t^{(l)} = f\left(W^{(l)}_{xh}\, h_t^{(l-1)} + W^{(l)}_{hh}\, h_{t-1}^{(l)} + b^{(l)}\right), \qquad h_t^{(0)} = x_t
+\]</span></p>
+<ul>
+<li>Cada capa debe propagar <strong>toda la secuencia</strong> a la capa superior (una salida por paso) para no perder contexto.</li>
+<li>La normalización (LayerNorm, WeightNorm) ayuda a estabilizar las capas profundas.</li>
 </ul>
 </section>
-<section id="prácticas-recomendadas" class="slide level3">
-<h3>Prácticas recomendadas</h3>
+
+<section id="section-2" class="title-slide slide level2 myblue center" data-background-color="">
+<h2></h2>
+<div class="main-title">
+<p>LSTM y GRU</p>
+</div>
+</section>
+
+<section>
+<section id="la-idea-de-la-lstm" class="title-slide slide level2 center">
+<h2>La idea de la LSTM</h2>
 <ul>
-<li>Al apilar capas recurrentes, propaga toda la secuencia a la capa superior (salida por paso) para no perder contexto.</li>
-<li>Para texto o secuencias categóricas, usa representaciones densas (embeddings) y longitudes homogéneas.</li>
-<li>En series largas, usa BPTT truncado y validación temporal para controlar deriva y sobreajuste.</li>
+<li>Añade una <strong>celda de memoria</strong> <span class="math inline">\(c_t\)</span> que recorre la secuencia como una “cinta transportadora”.</li>
+<li>La celda se actualiza <strong>sumando</strong>, no multiplicando: crea un camino aditivo por el que el gradiente fluye sin desvanecerse.</li>
+<li>Tres <strong>puertas</strong> (valores entre 0 y 1) deciden qué se olvida, qué se escribe y qué se lee.</li>
+</ul>
+<p><span class="mygray" style="font-size:0.7em">Hochreiter y Schmidhuber (1997) · Olah (2015), <em>Understanding LSTM Networks</em></span></p>
+</section>
+<section id="las-ecuaciones-de-la-lstm" class="slide level3">
+<h3>Las ecuaciones de la LSTM</h3>
+<p><span class="math display">\[
+\begin{aligned}
+f_t &amp;= \sigma(W_f [h_{t-1}, x_t] + b_f) &amp;&amp; \text{puerta de olvido} \\
+i_t &amp;= \sigma(W_i [h_{t-1}, x_t] + b_i) &amp;&amp; \text{puerta de entrada} \\
+\tilde{c}_t &amp;= \tanh(W_c [h_{t-1}, x_t] + b_c) &amp;&amp; \text{candidato} \\
+c_t &amp;= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t &amp;&amp; \text{estado de la celda} \\
+o_t &amp;= \sigma(W_o [h_{t-1}, x_t] + b_o) &amp;&amp; \text{puerta de salida} \\
+h_t &amp;= o_t \odot \tanh(c_t) &amp;&amp; \text{estado oculto}
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\([h_{t-1}, x_t]\)</span> es la concatenación del estado anterior y la entrada, y <span class="math inline">\(\odot\)</span> el producto elemento a elemento.</p>
+</section>
+<section id="esquema-de-la-celda-lstm" class="slide level3">
+<h3>Esquema de la celda LSTM</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/neurona-lstm.svg" style="width:90.0%" class="r-stretch"></section>
+<section id="qué-hace-cada-puerta" class="slide level3">
+<h3>¿Qué hace cada puerta?</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Puerta</th>
+<th>Pregunta que responde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Olvido <span class="math inline">\(f_t\)</span></td>
+<td>¿Qué parte de la memoria anterior conservo?</td>
+</tr>
+<tr class="even">
+<td>Entrada <span class="math inline">\(i_t\)</span></td>
+<td>¿Cuánto de la información nueva escribo?</td>
+</tr>
+<tr class="odd">
+<td>Salida <span class="math inline">\(o_t\)</span></td>
+<td>¿Qué parte de la memoria muestro como estado oculto?</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Si <span class="math inline">\(f_t \approx 1\)</span> e <span class="math inline">\(i_t \approx 0\)</span>, la memoria se copia intacta: <span class="math inline">\(c_t \approx c_{t-1}\)</span>. Así la LSTM puede recordar durante muchos pasos.</p>
+</div>
+</section></section>
+<section>
+<section id="la-gru-gated-recurrent-unit" class="title-slide slide level2 center">
+<h2>La GRU (<em>Gated Recurrent Unit</em>)</h2>
+<p>Simplifica la LSTM: <strong>dos puertas</strong> y sin celda de memoria separada.</p>
+<p><span class="math display">\[
+\begin{aligned}
+z_t &amp;= \sigma(W_z [h_{t-1}, x_t] + b_z) &amp;&amp; \text{puerta de actualización} \\
+r_t &amp;= \sigma(W_r [h_{t-1}, x_t] + b_r) &amp;&amp; \text{puerta de reinicio} \\
+\tilde{h}_t &amp;= \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h) &amp;&amp; \text{candidato} \\
+h_t &amp;= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t &amp;&amp; \text{estado oculto}
+\end{aligned}
+\]</span></p>
+<p><span class="mygray" style="font-size:0.7em">Cho et al.&nbsp;(2014)</span></p>
+</section>
+<section id="esquema-de-la-celda-gru" class="slide level3">
+<h3>Esquema de la celda GRU</h3>
+
+<img data-src="img/09-redes-neuronales-recurrentes/neurona-gru.svg" style="width:80.0%" class="r-stretch"></section></section>
+<section id="lstm-frente-a-gru" class="title-slide slide level2 center">
+<h2>LSTM frente a GRU</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th>LSTM</th>
+<th>GRU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Puertas</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Memoria</td>
+<td><span class="math inline">\(c_t\)</span> y <span class="math inline">\(h_t\)</span></td>
+<td>solo <span class="math inline">\(h_t\)</span></td>
+</tr>
+<tr class="odd">
+<td>Parámetros</td>
+<td><span class="math inline">\(4\,n(n + d + 1)\)</span></td>
+<td><span class="math inline">\(3\,n(n + d + 1)\)</span></td>
+</tr>
+<tr class="even">
+<td>Coste</td>
+<td>mayor</td>
+<td>~25 % menor</td>
+</tr>
+<tr class="odd">
+<td>Rendimiento</td>
+<td>parecido en la mayoría de problemas</td>
+<td>parecido</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(n\)</span> = unidades ocultas, <span class="math inline">\(d\)</span> = variables de entrada.</p>
+</section>
+
+<section id="ejercicio-5-min" class="title-slide slide level2 center">
+<h2>Ejercicio (5 min)</h2>
+<p>¿Cuántos parámetros tiene una capa con <strong>32 unidades</strong> y <strong>5 variables de entrada</strong>?</p>
+<ol type="1">
+<li>Una LSTM.</li>
+<li>Una GRU.</li>
+</ol>
+<div class="fragment">
+<ul>
+<li>LSTM: <span class="math inline">\(4 \cdot 32 \cdot (32 + 5 + 1) = 4\,864\)</span></li>
+<li>GRU: <span class="math inline">\(3 \cdot 32 \cdot (32 + 5 + 1) = 3\,648\)</span></li>
+</ul>
+<aside class="notes">
+<p>Algunas implementaciones de la GRU usan dos sesgos por puerta: 3·32·(32+5+2) = 3 744.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+
+<section id="section-3" class="title-slide slide level2 myblue center" data-background-color="">
+<h2></h2>
+<div class="main-title">
+<p>Las RNN en la práctica</p>
+</div>
+</section>
+
+<section id="arquitecturas" class="title-slide slide level2 center">
+<h2>Arquitecturas</h2>
+<ul>
+<li><strong>Capas apiladas:</strong> la primera devuelve toda la secuencia y la siguiente la procesa.</li>
+<li><strong>Bidireccionales:</strong> leen la secuencia en ambos sentidos. Útiles para clasificar secuencias completas, pero <strong>no para predecir el futuro</strong>.</li>
+<li><strong>Predicción a varios pasos:</strong>
+<ul>
+<li><em>Recursiva</em>: se predice un paso y se realimenta. Acumula errores.</li>
+<li><em>Directa</em>: un modelo (o una salida) por horizonte.</li>
+</ul></li>
+<li>Para texto o secuencias categóricas se usan <strong>representaciones densas</strong> (<em>embeddings</em>) y secuencias de longitud homogénea.</li>
+</ul>
+</section>
+
+<section id="estabilidad-y-regularización" class="title-slide slide level2 center">
+<h2>Estabilidad y regularización</h2>
+<ul>
+<li><strong>Inicialización</strong> ortogonal en <span class="math inline">\(W_{hh}\)</span> y Xavier/He en <span class="math inline">\(W_{xh}\)</span>.</li>
+<li><strong>Recorte del gradiente</strong>: limitar la norma <span class="math inline">\(L_2\)</span> o el valor absoluto.</li>
+<li><strong>Dropout</strong> en las entradas y <strong>dropout recurrente</strong> en el estado, con la misma máscara en todos los pasos.</li>
+<li><strong>Regularización <span class="math inline">\(L_2\)</span></strong> y <strong>parada temprana</strong> con un tramo de validación temporal.</li>
+<li><strong>Pérdida</strong> adecuada: error cuadrático medio en regresión y entropía cruzada en clasificación.</li>
+<li>Fijar <strong>semillas</strong> y repetir el entrenamiento: los resultados varían.</li>
+</ul>
+</section>
+
+<section id="diseño-de-ventanas-y-preparación-de-datos" class="title-slide slide level2 center">
+<h2>Diseño de ventanas y preparación de datos</h2>
+<ul>
+<li><strong>Longitud de ventana</strong> <span class="math inline">\(L\)</span>: suficiente para capturar la estacionalidad o la dependencia.</li>
+<li><strong>Paso</strong> (<em>stride</em>) <span class="math inline">\(s\)</span>: controla el solapamiento. Un paso pequeño da más muestras, pero más correlacionadas.</li>
+<li><strong>Escalado</strong> ajustado <strong>solo</strong> con el tramo de entrenamiento, por ventana o global, para evitar deriva numérica.</li>
+<li><strong>Transformaciones</strong> que estabilizan la varianza, como el logaritmo.</li>
+<li>En series largas, BPTT truncada y validación temporal para controlar la deriva y el sobreajuste.</li>
+</ul>
+</section>
+
+<section id="validación-temporal" class="title-slide slide level2 center">
+<h2>Validación temporal</h2>
+<p>Nunca se barajan las muestras: el futuro no puede entrenar al pasado.</p>
+<div style="font-size:0.65em">
+<pre class="text"><code>Partición simple:   [====== entrenamiento ======][== validación ==][== test ==]
+
+Walk-forward:       [=== entrenamiento ===][test]
+                    [===== entrenamiento =====][test]
+                    [======= entrenamiento =======][test]</code></pre>
+</div>
+<ul>
+<li>Dejar un <strong>hueco</strong> entre tramos si los objetivos se solapan.</li>
+<li>El test se usa <strong>una sola vez</strong>, al final.</li>
+</ul>
+<p><span class="mygray" style="font-size:0.7em">Hyndman y Athanasopoulos, <em>FPP3</em>, sección 5.10</span></p>
+</section>
+
+<section id="errores-típicos-en-finanzas" class="title-slide slide level2 center">
+<h2>Errores típicos en finanzas</h2>
+<ul>
+<li><strong>Fuga de información del futuro</strong> (<em>look-ahead bias</em>): escalar con toda la serie, usar datos no disponibles en <span class="math inline">\(t\)</span>.</li>
+<li><strong>Sesgo de supervivencia:</strong> usar solo los activos que siguen cotizando hoy.</li>
+<li><strong>Sobreajuste por búsqueda:</strong> probar cientos de modelos y quedarse con el mejor en test.</li>
+<li><strong>Ignorar los costes de transacción</strong> al evaluar estrategias.</li>
+</ul>
+</section>
+
+<section id="modelos-de-referencia-obligatorios" class="title-slide slide level2 center">
+<h2>Modelos de referencia obligatorios</h2>
+<p>Una red solo es útil si mejora a modelos sencillos:</p>
+<ul>
+<li><strong>Paseo aleatorio:</strong> mañana igual que hoy.</li>
+<li><strong>Media histórica.</strong></li>
+<li><strong>Modelos econométricos:</strong> ARIMA para niveles, GARCH y HAR para volatilidad.</li>
+</ul>
+<div class="fragment">
+<p><strong>Hacia dónde ha ido el campo:</strong> redes convolucionales temporales (TCN) y Transformers. Las RNN siguen siendo una base sólida y fácil de entender.</p>
+<p><span class="mygray" style="font-size:0.7em">Chollet, <em>Deep Learning with Python</em>, cap. de series temporales · Sezer, Gudelek y Ozbayoglu (2020)</span></p>
+</div>
+</section>
+
+<section id="práctica" class="title-slide slide level2 center">
+<h2>Práctica</h2>
+<p>La práctica de este tema, <strong>predecir la volatilidad del S&amp;P 500</strong> con LSTM y GRU, está en una <a href="09-redes-neuronales-recurrentes-practica.html">presentación aparte</a>.</p>
+</section>
+
+<section>
+<section id="bibliografía-i" class="title-slide slide level2 smaller center">
+<h2>Bibliografía (I)</h2>
+<p><strong>Introducción e intuición</strong></p>
+<ul>
+<li>Olah, C. (2015). <a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a>.</li>
+<li>Karpathy, A. (2015). <a href="https://karpathy.github.io/2015/05/21/rnn-effectiveness/">The Unreasonable Effectiveness of Recurrent Neural Networks</a>.</li>
+<li>Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. <a href="https://d2l.ai">Dive into Deep Learning</a>, caps. 9 y 10.</li>
+</ul>
+<p><strong>Libros</strong></p>
+<ul>
+<li>Goodfellow, I., Bengio, Y. y Courville, A. (2016). <a href="https://www.deeplearningbook.org">Deep Learning</a>, cap. 10. MIT Press.</li>
+<li>Chollet, F. (2021). <em>Deep Learning with Python</em>, 2.ª ed.&nbsp;Manning.</li>
+<li>Hyndman, R. J. y Athanasopoulos, G. (2021). <a href="https://otexts.com/fpp3/">Forecasting: Principles and Practice</a>, 3.ª ed.&nbsp;OTexts.</li>
+</ul>
+</section>
+<section id="bibliografía-ii" class="slide level3 smaller">
+<h3>Bibliografía (II)</h3>
+<p><strong>Artículos sobre redes recurrentes</strong></p>
+<ul>
+<li>Elman, J. L. (1990). Finding Structure in Time. <em>Cognitive Science</em>, 14(2), 179–211.</li>
+<li>Werbos, P. J. (1990). Backpropagation through time: what it does and how to do it. <em>Proceedings of the IEEE</em>, 78(10), 1550–1560.</li>
+<li>Bengio, Y., Simard, P. y Frasconi, P. (1994). Learning long-term dependencies with gradient descent is difficult. <em>IEEE Trans. Neural Networks</em>, 5(2), 157–166.</li>
+<li>Hochreiter, S. y Schmidhuber, J. (1997). Long Short-Term Memory. <em>Neural Computation</em>, 9(8), 1735–1780.</li>
+<li>Cho, K. et al.&nbsp;(2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. <em>EMNLP 2014</em>.</li>
+</ul>
+<p><strong>Finanzas y evaluación de predicciones</strong></p>
+<ul>
+<li>Fischer, T. y Krauss, C. (2018). Deep learning with LSTM networks for financial market predictions. <em>EJOR</em>, 270(2), 654–669.</li>
+<li>Sezer, O. B., Gudelek, M. U. y Ozbayoglu, A. M. (2020). Financial time series forecasting with deep learning: A systematic literature review: 2005–2019. <em>Applied Soft Computing</em>, 90, 106181.</li>
+<li>Corsi, F. (2009). A Simple Approximate Long-Memory Model of Realized Volatility. <em>J. Financial Econometrics</em>, 7(2), 174–196.</li>
+<li>Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. <em>J. Econometrics</em>, 160(1), 246–256.</li>
+<li>Diebold, F. X. y Mariano, R. S. (1995). Comparing Predictive Accuracy. <em>J. Business &amp; Economic Statistics</em>, 13(3), 253–263.</li>
 </ul>
 
 </section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
-<p><img src="img/logos/sticker.png" class="slide-logo"></p>
+<p><img src="img/logos/ceu-san-pablo.png" class="slide-logo"></p>
 <div class="footer footer-default">
-<p><a href="https://aprendeconalf.es/aprendizaje-automatico/" class="uri">https://aprendeconalf.es/aprendizaje-automatico/</a></p>
+<p><a href="https://aprendeconalf.es/aprendizaje-automatico/">Aprendizaje automático</a></p>
 </div>
 </div></div>
 
@@ -534,7 +1011,7 @@ h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1}),\quad y_t = h_t
         margin: 0.1,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],
@@ -561,173 +1038,190 @@ h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1}),\quad y_t = h_t
       });
     </script>
     <script id="quarto-html-after-body" type="application/javascript">
-      window.document.addEventListener("DOMContentLoaded", function (event) {
-        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
-        tabsets.forEach(function(tabset) {
-          const tabby = new Tabby('#' + tabset.id);
-        });
-        const isCodeAnnotation = (el) => {
-          for (const clz of el.classList) {
-            if (clz.startsWith('code-annotation-')) {                     
-              return true;
-            }
-          }
-          return false;
+    window.document.addEventListener("DOMContentLoaded", function (event) {
+      const toggleBodyColorMode = (bsSheetEl) => {
+        const mode = bsSheetEl.getAttribute("data-mode");
+        const bodyEl = window.document.querySelector("body");
+        if (mode === "dark") {
+          bodyEl.classList.add("quarto-dark");
+          bodyEl.classList.remove("quarto-light");
+        } else {
+          bodyEl.classList.add("quarto-light");
+          bodyEl.classList.remove("quarto-dark");
         }
-        const onCopySuccess = function(e) {
-          // button target
-          const button = e.trigger;
-          // don't keep focus
-          button.blur();
-          // flash "checked"
-          button.classList.add('code-copy-button-checked');
-          var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copiado");
-          let tooltip;
-          if (window.bootstrap) {
-            button.setAttribute("data-bs-toggle", "tooltip");
-            button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copiado");
-            tooltip = new bootstrap.Tooltip(button, 
-              { trigger: "manual", 
-                customClass: "code-copy-button-tooltip",
-                offset: [0, -8]});
-            tooltip.show();    
-          }
-          setTimeout(function() {
-            if (tooltip) {
-              tooltip.hide();
-              button.removeAttribute("data-bs-title");
-              button.removeAttribute("data-bs-toggle");
-              button.removeAttribute("data-bs-placement");
-            }
-            button.setAttribute("title", currentTitle);
-            button.classList.remove('code-copy-button-checked');
-          }, 1000);
-          // clear code selection
-          e.clearSelection();
+      }
+      const toggleBodyColorPrimary = () => {
+        const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+        if (bsSheetEl) {
+          toggleBodyColorMode(bsSheetEl);
         }
-        const getTextToCopy = function(trigger) {
-          const outerScaffold = trigger.parentElement.cloneNode(true);
-          const codeEl = outerScaffold.querySelector('code');
+      }
+      toggleBodyColorPrimary();  
+      const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+      tabsets.forEach(function(tabset) {
+        const tabby = new Tabby('#' + tabset.id);
+      });
+      const isCodeAnnotation = (el) => {
+        for (const clz of el.classList) {
+          if (clz.startsWith('code-annotation-')) {                     
+            return true;
+          }
+        }
+        return false;
+      }
+      const onCopySuccess = function(e) {
+        // button target
+        const button = e.trigger;
+        // don't keep focus
+        button.blur();
+        // flash "checked"
+        button.classList.add('code-copy-button-checked');
+        var currentTitle = button.getAttribute("title");
+        button.setAttribute("title", "Copiado");
+        let tooltip;
+        if (window.bootstrap) {
+          button.setAttribute("data-bs-toggle", "tooltip");
+          button.setAttribute("data-bs-placement", "left");
+          button.setAttribute("data-bs-title", "Copiado");
+          tooltip = new bootstrap.Tooltip(button, 
+            { trigger: "manual", 
+              customClass: "code-copy-button-tooltip",
+              offset: [0, -8]});
+          tooltip.show();    
+        }
+        setTimeout(function() {
+          if (tooltip) {
+            tooltip.hide();
+            button.removeAttribute("data-bs-title");
+            button.removeAttribute("data-bs-toggle");
+            button.removeAttribute("data-bs-placement");
+          }
+          button.setAttribute("title", currentTitle);
+          button.classList.remove('code-copy-button-checked');
+        }, 1000);
+        // clear code selection
+        e.clearSelection();
+      }
+      const getTextToCopy = function(trigger) {
+          const codeEl = trigger.previousElementSibling.cloneNode(true);
           for (const childEl of codeEl.children) {
             if (isCodeAnnotation(childEl)) {
               childEl.remove();
             }
           }
           return codeEl.innerText;
-        }
-        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-          text: getTextToCopy
-        });
-        clipboard.on('success', onCopySuccess);
-        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-            text: getTextToCopy,
-            container: window.document.getElementById('quarto-embedded-source-code-modal')
-          });
-          clipboardModal.on('success', onCopySuccess);
-        }
-          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-          var mailtoRegex = new RegExp(/^mailto:/);
-            var filterRegex = new RegExp('/' + window.location.host + '/');
-          var isInternal = (href) => {
-              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-          }
-          // Inspect non-navigation links and adorn them if external
-         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-          for (var i=0; i<links.length; i++) {
-            const link = links[i];
-            if (!isInternal(link.href)) {
-              // undo the damage that might have been done by quarto-nav.js in the case of
-              // links that we want to consider external
-              if (link.dataset.originalHref !== undefined) {
-                link.href = link.dataset.originalHref;
-              }
-            }
-          }
-        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-          const config = {
-            allowHTML: true,
-            maxWidth: 500,
-            delay: 100,
-            arrow: false,
-            appendTo: function(el) {
-                return el.closest('section.slide') || el.parentElement;
-            },
-            interactive: true,
-            interactiveBorder: 10,
-            theme: 'light-border',
-            placement: 'bottom-start',
-          };
-          if (contentFn) {
-            config.content = contentFn;
-          }
-          if (onTriggerFn) {
-            config.onTrigger = onTriggerFn;
-          }
-          if (onUntriggerFn) {
-            config.onUntrigger = onUntriggerFn;
-          }
-            config['offset'] = [0,0];
-            config['maxWidth'] = 700;
-          window.tippy(el, config); 
-        }
-        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-        for (var i=0; i<noterefs.length; i++) {
-          const ref = noterefs[i];
-          tippyHover(ref, function() {
-            // use id or data attribute instead here
-            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-            try { href = new URL(href).hash; } catch {}
-            const id = href.replace(/^#\/?/, "");
-            const note = window.document.getElementById(id);
-            if (note) {
-              return note.innerHTML;
-            } else {
-              return "";
-            }
-          });
-        }
-        const findCites = (el) => {
-          const parentEl = el.parentElement;
-          if (parentEl) {
-            const cites = parentEl.dataset.cites;
-            if (cites) {
-              return {
-                el,
-                cites: cites.split(' ')
-              };
-            } else {
-              return findCites(el.parentElement)
-            }
-          } else {
-            return undefined;
-          }
-        };
-        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-        for (var i=0; i<bibliorefs.length; i++) {
-          const ref = bibliorefs[i];
-          const citeInfo = findCites(ref);
-          if (citeInfo) {
-            tippyHover(citeInfo.el, function() {
-              var popup = window.document.createElement('div');
-              citeInfo.cites.forEach(function(cite) {
-                var citeDiv = window.document.createElement('div');
-                citeDiv.classList.add('hanging-indent');
-                citeDiv.classList.add('csl-entry');
-                var biblioDiv = window.document.getElementById('ref-' + cite);
-                if (biblioDiv) {
-                  citeDiv.innerHTML = biblioDiv.innerHTML;
-                }
-                popup.appendChild(citeDiv);
-              });
-              return popup.innerHTML;
-            });
-          }
-        }
+      }
+      const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+        text: getTextToCopy
       });
-      </script>
+      clipboard.on('success', onCopySuccess);
+      if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+        const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+          text: getTextToCopy,
+          container: window.document.getElementById('quarto-embedded-source-code-modal')
+        });
+        clipboardModal.on('success', onCopySuccess);
+      }
+        var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+        var mailtoRegex = new RegExp(/^mailto:/);
+          var filterRegex = new RegExp('/' + window.location.host + '/');
+        var isInternal = (href) => {
+            return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+        }
+        // Inspect non-navigation links and adorn them if external
+     	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+        for (var i=0; i<links.length; i++) {
+          const link = links[i];
+          if (!isInternal(link.href)) {
+            // undo the damage that might have been done by quarto-nav.js in the case of
+            // links that we want to consider external
+            if (link.dataset.originalHref !== undefined) {
+              link.href = link.dataset.originalHref;
+            }
+          }
+        }
+      function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+        const config = {
+          allowHTML: true,
+          maxWidth: 500,
+          delay: 100,
+          arrow: false,
+          appendTo: function(el) {
+              return el.closest('section.slide') || el.parentElement;
+          },
+          interactive: true,
+          interactiveBorder: 10,
+          theme: 'light-border',
+          placement: 'bottom-start',
+        };
+        if (contentFn) {
+          config.content = contentFn;
+        }
+        if (onTriggerFn) {
+          config.onTrigger = onTriggerFn;
+        }
+        if (onUntriggerFn) {
+          config.onUntrigger = onUntriggerFn;
+        }
+          config['offset'] = [0,0];
+          config['maxWidth'] = 700;
+        window.tippy(el, config); 
+      }
+      const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+      for (var i=0; i<noterefs.length; i++) {
+        const ref = noterefs[i];
+        tippyHover(ref, function() {
+          // use id or data attribute instead here
+          let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+          try { href = new URL(href).hash; } catch {}
+          const id = href.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note) {
+            return note.innerHTML;
+          } else {
+            return "";
+          }
+        });
+      }
+      const findCites = (el) => {
+        const parentEl = el.parentElement;
+        if (parentEl) {
+          const cites = parentEl.dataset.cites;
+          if (cites) {
+            return {
+              el,
+              cites: cites.split(' ')
+            };
+          } else {
+            return findCites(el.parentElement)
+          }
+        } else {
+          return undefined;
+        }
+      };
+      var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+      for (var i=0; i<bibliorefs.length; i++) {
+        const ref = bibliorefs[i];
+        const citeInfo = findCites(ref);
+        if (citeInfo) {
+          tippyHover(citeInfo.el, function() {
+            var popup = window.document.createElement('div');
+            citeInfo.cites.forEach(function(cite) {
+              var citeDiv = window.document.createElement('div');
+              citeDiv.classList.add('hanging-indent');
+              citeDiv.classList.add('csl-entry');
+              var biblioDiv = window.document.getElementById('ref-' + cite);
+              if (biblioDiv) {
+                citeDiv.innerHTML = biblioDiv.innerHTML;
+              }
+              popup.appendChild(citeDiv);
+            });
+            return popup.innerHTML;
+          });
+        }
+      }
+    });
+    </script>
     
 
 </body></html>

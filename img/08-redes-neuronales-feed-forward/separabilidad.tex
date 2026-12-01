@@ -1,0 +1,29 @@
+% Separabilidad lineal de AND, OR y XOR
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  one/.style={circle, fill=red!60, draw=red!50!black, minimum size=7pt, inner sep=0},
+  zero/.style={circle, fill=white, draw=blue!60!black, thick, minimum size=7pt, inner sep=0}]
+  \foreach \nombre/\sx/\a/\b/\c/\d in {AND/0/zero/zero/zero/one, OR/4.8/zero/one/one/one, XOR/9.6/zero/one/one/zero}{
+    \begin{scope}[xshift=\sx cm, scale=2.4]
+      \draw[->] (-0.2,0) -- (1.35,0) node[right] {$x_1$};
+      \draw[->] (0,-0.2) -- (0,1.35) node[above] {$x_2$};
+      \node[below] at (1,0) {\small 1}; \node[left] at (0,1) {\small 1};
+      \node[\a] at (0,0) {}; \node[\b] at (0,1) {}; \node[\c] at (1,0) {}; \node[\d] at (1,1) {};
+      \node[font=\bfseries] at (0.6,1.6) {\nombre};
+    \end{scope}
+  }
+  % Fronteras de decisión
+  \draw[thick, green!50!black] (0.4*2.4+0,1.3*2.4) -- (1.35*2.4,0.35*2.4);
+  \draw[thick, green!50!black] (4.8-0.15*2.4,0.8*2.4) -- (4.8+0.8*2.4,-0.15*2.4);
+  \draw[thick, green!50!black, dashed] (9.6-0.15*2.4,0.65*2.4) -- (9.6+0.65*2.4,-0.15*2.4);
+  \draw[thick, green!50!black, dashed] (9.6+0.35*2.4,1.35*2.4) -- (9.6+1.35*2.4,0.35*2.4);
+  \node[font=\small, align=center] at (1.5,-1.0) {Linealmente separable};
+  \node[font=\small, align=center] at (6.3,-1.0) {Linealmente separable};
+  \node[font=\small, align=center] at (11.1,-1.0) {No separable con una recta:\\hacen falta dos (capa oculta)};
+  % Leyenda
+  \node[one] at (4.2,-1.9) {}; \node[right, font=\small] at (4.3,-1.9) {salida 1};
+  \node[zero] at (6.2,-1.9) {}; \node[right, font=\small] at (6.3,-1.9) {salida 0};
+\end{tikzpicture}
+\end{document}

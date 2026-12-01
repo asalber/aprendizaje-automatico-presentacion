@@ -1,21 +1,42 @@
 ---
-title: Presentaciones de Aprendizaje Automático
-format: 
-    html:
-        theme:
-            dark: [darkly, custom-dark.scss]
-            light: [flatly, custom.scss]
+title: Aprendizaje automático
+subtitle: Presentaciones
+author: "Alfredo Sánchez Alberca &nbsp; [{{< fa envelope >}}](mailto:asalber@ceu.es) [{{< fa brands bluesky >}}](https://aprendeconalf.bsky.social) [{{< fa home >}}](https://aprendeconalf.es)"
+institute: Universidad CEU San Pablo
+filters:
+  - timeline
 lang: es
 ---
 
-Presentaciones de [aprendizaje automático](https://aprendeconalf.es/aprendizaje-automatico-presentacion/).
+## Contenido
 
-1. [Introducción](01-introduccion.html).
-2. [Redes neuronales recurrentes](09-redes-neuronales-recurrentes.html)
+::: {.timeline .tl-label-panel}
 
-## Licencia
+::: {.event data-label="Capítulo 1"}
+[**Introducción al aprendizaje automático**](01-introduccion.html){.mypurple}
+Conceptos básicos y diseño de un sistema de aprendizaje.
+:::
 
-Esta obra está bajo una licencia Atribución/Reconocimiento – No comercial – CompartirIgual 4.0 Internacional de Creative Commons. Para ver una copia de esta licencia, visite (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+::: {.event data-label="Capítulo 8"}
+[**Redes neuronales alimentadas hacia delante**](08-redes-neuronales-feed-forward.html){.mypurple}
+Perceptrón, gradiente descendente y retropropagación.
+:::
+
+::: {.event data-label="Capítulo 9"}
+[**Redes neuronales recurrentes**](09-redes-neuronales-recurrentes.html){.mypurple}
+Series temporales, BPTT, LSTM y GRU.
+:::
+
+::: {.event data-label="Práctica 9"}
+[**Predecir la volatilidad del S&P 500**](09-redes-neuronales-recurrentes-practica.html){.mypurple}
+LSTM y GRU en Keras.
+:::
+
+:::
+
+## Licencia {.smaller}
+
+Esta obra está bajo una licencia Atribución/Reconocimiento – No comercial – CompartirIgual 4.0 Internacional de Creative Commons. Para ver una copia de esta licencia, visite [https://creativecommons.org/licenses/by-nc-sa/4.0/](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 Con esta licencia eres libre de:
 
@@ -24,20 +45,8 @@ Con esta licencia eres libre de:
 
 Bajo las siguientes condiciones:
 
-- **Atribución**
-Usted debe dar crédito de manera adecuada , brindar un enlace a la licencia, e indicar si se han realizado cambios . Puede hacerlo en cualquier forma razonable, pero no de forma tal que sugiera que usted o su uso tienen el apoyo de la licenciante.
+- **Atribución**. Usted debe dar crédito de manera adecuada, brindar un enlace a la licencia, e indicar si se han realizado cambios. Puede hacerlo en cualquier forma razonable, pero no de forma tal que sugiera que usted o su uso tienen el apoyo de la licenciante.
+- **No comercial**. Usted no puede hacer uso del material con propósitos comerciales.
+- **Compartir Igual**. Si altera o transforma esta obra, o genera una obra derivada, sólo puede distribuir la obra generada bajo una licencia idéntica a ésta.
 
-- **No comercial**
-Usted no puede hacer uso del material con propósitos comerciales.
-
-- **Compartir Igual**
-Si altera o transforma esta obra, o genera una obra derivada, sólo puede distribuir la obra generada bajo una licencia idéntica a ésta.
-
-Al reutilizar o distribuir la obra, tiene que dejar bien claro los términos de la licencia de esta obra.
-
-Estas condiciones pueden no aplicarse si se obtiene el permiso del titular de los derechos de autor.
-
-Nada en esta licencia menoscaba o restringe los derechos morales del autor.
-
-
-<a href="https://creativecommons.org">© 2025 por <a href="https://aprendecconalf.es">Alfredo Sánchez Alberca</a> trabajo licenciado bajo <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+© 2025 por [Alfredo Sánchez Alberca](https://aprendeconalf.es), trabajo licenciado bajo [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -1,0 +1,50 @@
+% Celda LSTM
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  gate/.style={rectangle, draw, rounded corners=2pt, fill=yellow!40, minimum width=0.9cm, minimum height=0.6cm, font=\small},
+  op/.style={circle, draw, fill=red!20, inner sep=0pt, minimum size=0.55cm},
+  line/.style={thick},
+  lab/.style={font=\small},
+  >={Latex[length=2mm]}]
+  \draw[rounded corners=10pt, fill=blue!6] (0,-0.2) rectangle (10,5);
+  % Bus [h_{t-1}, x_t]
+  \draw[line] (-1.2,0.6) node[left] {$h_{t-1}$} -- (6.8,0.6);
+  \draw[line] (1,-1.2) node[below] {$x_t$} -- (1,0.6);
+  \fill (1,0.6) circle (1.5pt);
+  % Puertas
+  \node[gate] (f) at (2,1.8) {$\sigma$};
+  \node[gate] (i) at (3.6,1.8) {$\sigma$};
+  \node[gate] (c) at (5,1.8) {$\tanh$};
+  \node[gate] (o) at (6.8,1.8) {$\sigma$};
+  \foreach \g in {f,i,c,o} \draw[line,->] (\g |- 0,0.6) -- (\g.south);
+  % Operaciones elemento a elemento
+  \node[op] (mf) at (2,4.2) {$\times$};
+  \node[op] (mi) at (5,3.1) {$\times$};
+  \node[op] (add) at (5,4.2) {$+$};
+  \node[op] (mo) at (8.3,1.8) {$\times$};
+  \node[gate, fill=red!20] (th) at (8.3,3.1) {$\tanh$};
+  % Línea de la celda
+  \draw[line,->] (-1.2,4.2) node[left] {$c_{t-1}$} -- (mf);
+  \draw[line,->] (mf) -- (add);
+  \draw[line,->] (add) -- (11.2,4.2) node[right] {$c_t$};
+  % Conexiones
+  \draw[line,->] (f) -- (mf) node[midway, left, lab] {$f_t$};
+  \draw[line,->] (i.north) |- (mi) node[pos=0.25, left, lab] {$i_t$};
+  \draw[line,->] (c) -- (mi) node[midway, right=1pt, lab] {$\tilde{c}_t$};
+  \draw[line,->] (mi) -- (add);
+  \draw[line,->] (o) -- (mo) node[midway, above, lab] {$o_t$};
+  \draw[line,->] (8.3,4.2) -- (th);
+  \fill (8.3,4.2) circle (1.5pt);
+  \draw[line,->] (th) -- (mo);
+  \draw[line,->] (mo) |- (11.2,0.6) node[right] {$h_t$};
+  \draw[line,->] (9.4,0.6) -- (9.4,5.9) node[above] {$h_t$};
+  \fill (9.4,0.6) circle (1.5pt);
+  % Nombres de las puertas
+  \node[lab, align=center] at (1.8,-0.75) {olvido};
+  \node[lab, align=center] at (3.6,-0.75) {entrada};
+  \node[lab, align=center] at (5,-0.75) {candidato};
+  \node[lab, align=center] at (6.8,-0.75) {salida};
+\end{tikzpicture}
+\end{document}

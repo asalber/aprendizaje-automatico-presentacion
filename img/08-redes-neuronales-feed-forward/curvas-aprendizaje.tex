@@ -1,0 +1,20 @@
+% Curvas de aprendizaje: error de entrenamiento y de validación frente a las épocas
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=11cm, height=6.5cm, axis lines=left, xmin=0, xmax=100, ymin=0, ymax=1.1,
+  xlabel={Épocas}, ylabel={Error (función de coste)}, xtick=\empty, ytick=\empty,
+  legend style={draw=none, font=\small, at={(0.97,0.97)}, anchor=north east}, samples=150, domain=1:100]
+  \addplot[blue, very thick] {0.05 + 0.9*exp(-x/12)};
+  \addlegendentry{Entrenamiento}
+  \addplot[red!80!black, very thick] {0.2 + 0.8*exp(-x/12) + 0.00008*(x-30)^2*(x>30)};
+  \addlegendentry{Validación}
+  \draw[dashed, gray] (axis cs:31,0) -- (axis cs:31,1.0);
+  \node[font=\small, align=center, anchor=south] at (axis cs:31,1.0) {Parada temprana};
+  \node[font=\small, align=center] at (axis cs:15,0.75) {Infraajuste};
+  \node[font=\small, align=center] at (axis cs:65,0.65) {Sobreajuste};
+  \draw[<->, gray] (axis cs:85,0.06) -- (axis cs:85,0.47) node[midway, right, font=\small, black] {brecha};
+\end{axis}
+\end{tikzpicture}
+\end{document}

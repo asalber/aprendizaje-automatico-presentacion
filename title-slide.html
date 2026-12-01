@@ -1,7 +1,4 @@
 <section id="$idprefix$title-slide"$for(title-slide-attributes/pairs)$ $it.key$="$it.value$"$endfor$>
-  $if(logo)$
-    <img class="title-logo" src="img/logos/sticker.png" width="250" style="float:right">
-  $endif$
   $if(subtitle)$
     <p class="subtitle">$subtitle$</p>
   $endif$
@@ -14,6 +11,9 @@
   $endfor$
   $if(date)$
     <p class="date">$date$</p>
+  $endif$
+  $if(logo)$
+    <img class="title-logo" src="img/logos/ceu-san-pablo.png" width="220" style="display:block; margin-top:1em">
   $endif$
   
   </section>

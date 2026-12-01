@@ -1,208 +1,513 @@
 ---
-title: "Redes Neuronales Recurrentes"
+title: "Redes neuronales recurrentes"
+subtitle: "Aprendizaje de series temporales con aplicaciones en finanzas"
 author: "Alfredo Sánchez Alberca &nbsp; [{{< fa envelope >}}](mailto:asalber@ceu.es) [{{< fa brands bluesky >}}](https://aprendeconalf.bsky.social) [{{< fa home >}}](https://aprendeconalf.es)"
 institute: Universidad CEU San Pablo
-logo: img/logos/sticker.png
-# title-slide-attributes:
-#     #data-background-color: black
-#     data-background-image: img/prompt-julia.png
-#     data-background-size: contain
-format: revealjs
-lang: es
+logo: img/logos/ceu-san-pablo.png
 fig-align: center
-navigation-mode: vertical
-slide-level: 3
+lang: es
 ---
 
-## Neurona tradicional (perceptron)
+## {background-color= .myblue}
 
-![Neurona tradicional](img/05-aprendizaje-supervisado/perceptron)
+:::{.main-title}
+Series temporales y aprendizaje automático
+:::
+
+## ¿Qué es una serie temporal?
+
+:::{#def-serie-temporal}
+## Serie temporal
+Una _serie temporal_ es una sucesión de observaciones ordenadas en el tiempo: $y_1, y_2, \dots, y_T$.
+:::
+
+- **Tendencia:** evolución a largo plazo.
+- **Estacionalidad:** patrones que se repiten con un periodo fijo.
+- **Ruido:** la parte que no se puede explicar.
+
+Conceptos clave:
+
+- **Estacionariedad:** media, varianza y autocorrelación constantes en el tiempo.
+- **Autocorrelación:** $\rho_k = \operatorname{corr}(y_t, y_{t-k})$, cuánto se parece la serie a sí misma desplazada $k$ pasos.
+
+::: {.notes}
+Mostrar un ejemplo con tendencia y estacionalidad (por ejemplo pasajeros aéreos) y otro financiero.
+:::
+
+## Hechos estilizados de las series financieras
+
+- Los **rendimientos** son casi impredecibles: autocorrelación cercana a cero.
+- Tienen **colas pesadas**: los movimientos extremos son más frecuentes que en una normal.
+- La **volatilidad se agrupa**: a días agitados les siguen días agitados.
+- Por tanto, $|r_t|$ y $r_t^2$ sí tienen autocorrelación, y mucha memoria.
+
+. . .
+
+> Consecuencia: predecir el precio de mañana es casi imposible; predecir **cuánto se moverá** es más razonable.
+
+## De serie temporal a problema supervisado
+
+Con una **ventana deslizante** de longitud $L$ y horizonte $h$:
+
+$$
+\underbrace{(y_{t-L+1}, \dots, y_t)}_{\text{entrada } \mathbf{x}_t} \;\longrightarrow\; \underbrace{y_{t+h}}_{\text{objetivo}}
+$$
+
+| Muestra | Entrada | Objetivo |
+|---|---|---|
+| 1 | $y_1, \dots, y_L$ | $y_{L+h}$ |
+| 2 | $y_2, \dots, y_{L+1}$ | $y_{L+1+h}$ |
+| … | … | … |
+
+Las muestras consecutivas **se solapan**: no son independientes.
+
+## ¿Por qué no basta una red densa?
+
+- Necesita un **tamaño de entrada fijo**.
+- Trata cada posición de la ventana con **pesos distintos**: no sabe que el paso 3 y el paso 4 son "lo mismo, un día después".
+- No tiene **memoria** más allá de la ventana.
+
+Queremos un modelo que:
+
+1. Procese la secuencia **paso a paso**.
+2. **Comparta pesos** entre pasos.
+3. Mantenga un **resumen** de lo visto hasta ahora.
+
+. . .
+
+Eso es una **red neuronal recurrente**. Las redes densas y su entrenamiento se explican en el [capítulo 8](08-redes-neuronales-feed-forward.html).
+
+
+[Hyndman y Athanasopoulos, *FPP3*, caps. 2 y 9 · d2l.ai, sección 9.1]{.mygray style="font-size:0.7em"}
+
+## {background-color= .myblue}
+
+:::{.main-title}
+La red recurrente simple
+:::
+
+## Neurona tradicional (perceptrón)
+
+![](img/08-redes-neuronales-feed-forward/perceptron){width=75%}
+
+La salida depende **solo de la entrada actual**: la neurona no tiene memoria.
 
 ## Neurona recurrente
 
-Una neurona recurrente recibe un vector de entrada $x_t$ y un estado oculto previo $h_{t-1}$.
-
-Actualización típica:
-  $$
-  h_t = f(W_{hx}x_t + W_{hh}h_{t-1} + b_h), \quad
-  y_t = g(W_{yh}h_t + b_y)
-  $$
-
-La _función de activación_ $f$ suele ser $\tanh$ o ReLU.
-
-La función de salida $g$ depende de la tarea (identidad para regresión, softmax para clasificación).
-
----
-
-![Neurona recurrente](img/09-redes-neuronales-recurrentes/neurona-recurrente)
-
----
-
-![Despliegue temporal de una red neuronal recurrente](img/09-redes-neuronales-recurrentes/despliegue-red-neuronal-recurrente)
-
-### Memoria del estado oculto
-
-El estado tiene memoria: $h_t$ acumula efectos de entradas previas.
-
-Sensibilidad temporal:
-  
-- Inicialización ortogonal o uniforme evita explosiones iniciales.
-- Escalar la entrada y normalizar mantiene la señal en rango de la activación.
-
-La longitud de dependencia útil decrece con la profundidad temporal por desvanecimiento/explosión del gradiente.
-
-### Función de pérdida
-
-Para series etiquetadas se suman pérdidas por paso
-  $$
-  \mathcal{L} = \sum_{t=1}^T \ell(y_t, \hat{y}_t)
-  $$
-  donde $\hat{y}_t$ es la predicción del modelo y $\ell$ la pérdida apropiada (MSE, cross-entropy).
-
-En tareas many-to-one (p. ej. clasificación de secuencia) se suele usar solo la pérdida del último paso.
-
-### Retropropagación en el tiempo (BPTT)
-
-El gradiente de $\mathcal{L}$ respecto a $W_{hh}$ acumula términos de todos los pasos
-  $$
-  \nabla_{W_{hh}}\mathcal{L} = \sum_{t=1}^T \left(\frac{\partial \mathcal{L}}{\partial h_t}
-  \prod_{k=1}^t \frac{\partial h_k}{\partial h_{k-1}}\right)\frac{\partial h_{t-1}}{\partial W_{hh}}
-  $$
-
-Los productos repetidos de jacobianos pueden:
-
-- Desvanecerse ($\|\partial h_k/\partial h_{k-1}\| < 1$) → memoria corta.
-- Explotar ($\|\partial h_k/\partial h_{k-1}\| > 1$) → entrenamiento inestable.
-
-BPTT truncado limita la retropropagación a $K$ pasos para reducir coste y estabilizar el gradiente.
-
-## Arquitecturas
-
-### Patrones de entrada/salida
-
-- Uno a muchos: generar secuencias a partir de un contexto (p. ej. captioning).
-- Muchos a uno: clasificación de secuencias (sentimiento, intención).
-- Muchos a muchos sin desfase: etiquetado por paso (POS tagging).
-- Muchos a muchos con desfase: traducción seq2seq (codificador-decodificador).
-
-### RNN profundas
-
-Apilan capas recurrentes para ampliar capacidad.
-  
+:::{#def-neurona-recurrente}
+## Neurona recurrente (red de Elman)
+Una _neurona recurrente_ recibe en cada paso $t$ un vector de entrada $x_t$ y su propio **estado oculto** del paso anterior $h_{t-1}$:
 $$
-h_t^{(l)} = \phi(W^{(l)}_{xh} h_t^{(l-1)} + W^{(l)}_{hh} h_{t-1}^{(l)} + b^{(l)})
+h_t = f\left(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\right),
+\qquad
+\hat{y}_t = g\left(W_{hy}\, h_t + b_y\right)
+$$
+:::
+
+- La _función de activación_ $f$ suele ser $\tanh$ o ReLU.
+- La _función de salida_ $g$ depende de la tarea: identidad para regresión, softmax para clasificación.
+- Los pesos $W_{xh}, W_{hh}, W_{hy}$ son **los mismos en todos los pasos**.
+
+[Elman (1990), *Finding Structure in Time*]{.mygray style="font-size:0.7em"}
+
+### Esquema de la neurona recurrente
+
+![](img/09-redes-neuronales-recurrentes/neurona-recurrente){width=95%}
+
+### Desenrollado en el tiempo
+
+![](img/09-redes-neuronales-recurrentes/rnn-desenrollada){width=90%}
+
+Una RNN desenrollada es una red profunda de $T$ capas **con pesos compartidos**.
+
+## Memoria del estado oculto
+
+- El estado tiene **memoria**: $h_t$ acumula los efectos de las entradas previas $x_1, \dots, x_t$.
+- Sensibilidad a la escala:
+  - Una inicialización ortogonal o uniforme de los pesos evita explosiones iniciales.
+  - Escalar y normalizar las entradas mantiene la señal en el rango útil de la activación.
+- La longitud de las dependencias que se pueden aprender **decrece** con la distancia temporal por el desvanecimiento o la explosión del gradiente.
+
+## Patrones de entrada y salida
+
+| Configuración | Entrada → salida | Ejemplo |
+|---|---|---|
+| Uno a muchos | valor → secuencia | Generar una secuencia a partir de un contexto (descripción de imágenes) |
+| Muchos a uno | secuencia → valor | Clasificar una secuencia, predecir la volatilidad del mes siguiente |
+| Muchos a muchos sincronizado | secuencia → secuencia (misma longitud) | Etiquetar cada día como alcista o bajista |
+| Muchos a muchos con desfase | secuencia → secuencia (otra longitud) | Traducción, predecir los próximos 5 días (codificador-decodificador) |
+
+En la práctica usaremos **muchos a uno**.
+
+## Función de pérdida
+
+Para secuencias etiquetadas en cada paso se suman las pérdidas de todos los pasos:
+$$
+\mathcal{L} = \sum_{t=1}^T \ell(y_t, \hat{y}_t)
+$$
+donde $\hat{y}_t$ es la predicción del modelo y $\ell$ la pérdida apropiada (error cuadrático, entropía cruzada).
+
+En tareas **muchos a uno** (por ejemplo, clasificar una secuencia) se usa solo la pérdida del último paso: $\mathcal{L} = \ell(y_T, \hat{y}_T)$.
+
+## Retropropagación a través del tiempo (BPTT)
+
+Es la retropropagación del [capítulo 8](08-redes-neuronales-feed-forward.html) aplicada a la **red desenrollada**:
+
+1. **Desenrollar** la red durante los $T$ pasos de la secuencia.
+2. **Paso hacia delante:** calcular y **guardar** los estados $h_1, \dots, h_T$, las salidas $\hat{y}_t$ y la pérdida $\mathcal{L} = \sum_t \ell_t$.
+3. **Paso hacia atrás:** propagar el gradiente desde $t = T$ hasta $t = 1$.
+4. **Sumar** las contribuciones de todos los pasos: como los pesos se comparten, el gradiente de cada peso es la suma de sus gradientes en cada paso.
+
+[Werbos (1990), *Backpropagation through time: what it does and how to do it*]{.mygray style="font-size:0.7em"}
+
+### Flujo del gradiente
+
+![](img/09-redes-neuronales-recurrentes/bptt){width=75%}
+
+El estado $h_t$ influye en la pérdida por **dos caminos**: a través de su salida $\hat{y}_t$ y a través del estado siguiente $h_{t+1}$.
+
+### Notación
+
+Para una red de Elman con salida lineal:
+
+$$
+a_t = W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h, \qquad h_t = \tanh(a_t), \qquad \hat{y}_t = W_{hy}\, h_t + b_y
 $$
 
-La normalización recurrente (LayerNorm/WeightNorm) ayuda a estabilizar capas profundas.
+- $a_t$ es la **entrada neta** de la capa oculta en el paso $t$.
+- $\delta_t = \dfrac{\partial \mathcal{L}}{\partial a_t}$ es el **error** de la capa oculta en el paso $t$, igual que en la retropropagación de una red densa.
+- $\dfrac{\partial \ell_t}{\partial \hat{y}_t}$ es el error de la salida. Con error cuadrático $\ell_t = \tfrac{1}{2}\|\hat{y}_t - y_t\|^2$ vale $\hat{y}_t - y_t$.
 
-### Problemas de gradiente
+### El gradiente del estado oculto
 
-- Desvanecimiento: activaciones saturadas (sigmoide), valores propios $< 1$ en $W_{hh}$.
-- Explosión: valores propios $> 1$ o secuencias largas; mitigación con clipping.
-- Soluciones:
-  - Funciones $\tanh$ o ReLU con inicialización ortogonal.
-  - Clipping de norma global del gradiente.
-  - Unidades con compuertas (LSTM, GRU) que controlan flujo de información.
+Se calcula **hacia atrás**, empezando por el último paso:
 
-## Unidades con compuertas
+$$
+\frac{\partial \mathcal{L}}{\partial h_t} = \underbrace{W_{hy}^{\top}\, \frac{\partial \ell_t}{\partial \hat{y}_t}}_{\text{a través de } \hat{y}_t} + \underbrace{W_{hh}^{\top}\, \delta_{t+1}}_{\text{a través de } h_{t+1}},
+\qquad
+\delta_t = \left(1 - h_t^2\right) \odot \frac{\partial \mathcal{L}}{\partial h_t}
+$$
 
-### LSTM (Long Short-Term Memory)
+- En el último paso no hay estado siguiente: $\delta_{T+1} = 0$.
+- $1 - h_t^2$ es la derivada de $\tanh$ en $a_t$.
+- En una tarea **muchos a uno** solo hay pérdida en el último paso, así que $\partial \ell_t / \partial \hat{y}_t = 0$ para $t < T$: el error llega a los pasos anteriores solo por el camino recurrente.
 
-Ecuaciones por paso $t$
-  $$
-  \begin{aligned}
-  f_t &= \sigma(W_f x_t + U_f h_{t-1} + b_f) && \text{(puerta de olvido)}\\
-  i_t &= \sigma(W_i x_t + U_i h_{t-1} + b_i) && \text{(puerta de entrada)}\\
-  \tilde{c}_t &= \tanh(W_c x_t + U_c h_{t-1} + b_c) && \text{(candidata)}\\
-  c_t &= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t && \text{(estado de celda)}\\
-  o_t &= \sigma(W_o x_t + U_o h_{t-1} + b_o) && \text{(puerta de salida)}\\
-  h_t &= o_t \odot \tanh(c_t) && \text{(estado oculto)}
-  \end{aligned}
-  $$
+### Gradientes de los pesos
 
-El estado de celda $c_t$ crea un camino aditivo que preserva gradiente en el tiempo.
+Cada peso acumula su gradiente en **todos los pasos**:
 
----
+$$
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial W_{hy}} &= \sum_{t=1}^{T} \frac{\partial \ell_t}{\partial \hat{y}_t}\, h_t^{\top}, &
+\frac{\partial \mathcal{L}}{\partial b_y} &= \sum_{t=1}^{T} \frac{\partial \ell_t}{\partial \hat{y}_t}, \\
+\frac{\partial \mathcal{L}}{\partial W_{xh}} &= \sum_{t=1}^{T} \delta_t\, x_t^{\top}, &
+\frac{\partial \mathcal{L}}{\partial b_h} &= \sum_{t=1}^{T} \delta_t, \\
+\frac{\partial \mathcal{L}}{\partial W_{hh}} &= \sum_{t=1}^{T} \delta_t\, h_{t-1}^{\top}. &&
+\end{aligned}
+$$
 
-![Neurona LSTM](img/09-redes-neuronales-recurrentes/neurona-lstm.png)
+Es la misma regla que en una red densa ("error × entrada de la conexión"), sumada sobre los pasos.
 
-### GRU (Gated Recurrent Unit)
+### El algoritmo BPTT
 
-Mezcla compuertas y estado
-  $$
-  \begin{aligned}
-  z_t &= \sigma(W_z x_t + U_z h_{t-1} + b_z) && \text{(actualización)}\\
-  r_t &= \sigma(W_r x_t + U_r h_{t-1} + b_r) && \text{(reinicio)}\\
-  \tilde{h}_t &= \tanh(W_h x_t + U_h (r_t \odot h_{t-1}) + b_h)\\
-  h_t &= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t
-  \end{aligned}
-  $$
+1. **Hacia delante:** con $h_0 = 0$, para $t = 1, \dots, T$ calcular y guardar $a_t$, $h_t$, $\hat{y}_t$ y $\ell_t$.
+2. **Inicializar** a cero los gradientes acumulados y $\delta_{T+1} = 0$.
+3. **Hacia atrás:** para $t = T, T-1, \dots, 1$:
+   - Calcular $\dfrac{\partial \mathcal{L}}{\partial h_t}$ y $\delta_t$.
+   - Sumar las contribuciones del paso $t$ a los gradientes de $W_{hy}, W_{xh}, W_{hh}$ y los sesgos.
+4. **Actualizar** los pesos con descenso del gradiente o con otro optimizador (Adam, RMSProp).
 
-Menos parámetros que LSTM, rendimiento similar en muchas tareas.
+. . .
 
----
+El coste en tiempo y en memoria crece **linealmente con $T$**: hay que guardar todos los estados del paso hacia delante.
 
-![Neurona GRU](img/09-redes-neuronales-recurrentes/neurona-gru.png)
+### Visión global: suma sobre caminos
 
-## Estabilidad y regularización
+Si se desenrolla la recurrencia de $\delta_t$, el gradiente de $W_{hh}$ queda como una suma sobre **todos los caminos** desde cada pérdida $\ell_t$ hasta cada paso anterior $k \le t$:
 
-### Técnicas habituales
+$$
+\frac{\partial \mathcal{L}}{\partial W_{hh}} = \sum_{t=1}^{T} \sum_{k=1}^{t} \frac{\partial \ell_t}{\partial h_t}\, \frac{\partial h_t}{\partial h_k}\, \frac{\partial^{+} h_k}{\partial W_{hh}}
+$$
 
-- Inicialización ortogonal en $W_{hh}$ y Xavier/He en $W_{xh}$.
+donde $\partial^{+} h_k / \partial W_{hh}$ es la derivada inmediata, tomando $h_{k-1}$ como constante.
 
-- Apagado recurrente: se aplica la misma máscara en el tiempo.
+- El término $\dfrac{\partial h_t}{\partial h_k}$ mide cuánto influye el estado del paso $k$ en el del paso $t$.
+- Es un **producto de $t - k$ jacobianos**: de ahí vienen los problemas de los gradientes.
 
-- Clipping de gradiente: limitar norma $L_2$ o valor absoluto.
+### BPTT truncada
 
-- Regularización $L_2$ y early stopping con validación temporal (ventanas consecutivas).
-  
-- Cuadrado medio de errores en regresión y entropía cruzada en  
-clasificación secuencial.
+![](img/09-redes-neuronales-recurrentes/bptt-truncada){width=85%}
 
-### Diseño de ventanas para series
+- La secuencia se divide en **tramos de $K$ pasos**.
+- El **estado** pasa de un tramo al siguiente, pero el **gradiente** solo se propaga dentro de cada tramo.
+- Reduce la memoria y el coste a $K$ pasos y estabiliza el entrenamiento.
+- A cambio, el gradiente no puede capturar dependencias de más de $K$ pasos.
 
-- Longitud de ventana $L$: suficiente para capturar la estacionalidad o dependencia.
+## El problema de los gradientes
 
-- Paso (stride) $s$: controla solapamiento; stride pequeño → más muestras pero más correlación.
+El gradiente que viaja del paso $t$ al paso $k < t$ contiene un **producto de jacobianos**:
 
-- Normalizar por ventana o globalmente para evitar drift numérico.
+$$
+\frac{\partial h_t}{\partial h_k} = \prod_{i=k+1}^{t} \frac{\partial h_i}{\partial h_{i-1}} = \prod_{i=k+1}^{t} \operatorname{diag}\!\left(1 - h_i^2\right) W_{hh}
+$$
+
+- Si las normas son $< 1$, el gradiente **se desvanece**: memoria corta. Se agrava con activaciones saturadas (sigmoide) y valores propios de $W_{hh}$ menores que 1.
+- Si son $> 1$, el gradiente **explota**: entrenamiento inestable. Ocurre con valores propios de $W_{hh}$ mayores que 1 y secuencias largas.
+
+[Bengio, Simard y Frasconi (1994) · Goodfellow et al., secciones 10.1, 10.2 y 10.7 · d2l.ai, 9.4–9.7]{.mygray style="font-size:0.7em"}
+
+### Soluciones
+
+- Activaciones $\tanh$ o ReLU con **inicialización ortogonal** de $W_{hh}$.
+- **Recorte del gradiente** (*gradient clipping*) por norma global: remedio para la explosión.
+- **Unidades con compuertas** (LSTM, GRU) que controlan el flujo de información: remedio para el desvanecimiento.
 
 ## Ejemplo numérico de actualización de pesos
 
-- Una sola neurona recurrente con función de activación $f = \tanh$, sin sesgos
-
+- Una sola neurona recurrente con activación $f = \tanh$, sin sesgos y salida $\hat{y}_t = h_t$:
 $$
-h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1}),\quad y_t = h_t
+h_t = \tanh(W_{xh}\, x_t + W_{hh}\, h_{t-1})
 $$
-
-- Secuencia de entrada de dos pasos: $x_1 = 1,\; x_2 = -1$. Objetivo en el segundo paso $y_2 = 0.2$.
-
-- Pesos iniciales: $W_{xh} = 0.5,\; W_{hh} = 0.1$.
-- Estado inicial $h_0 = 0$.
+- Secuencia de entrada de dos pasos: $x_1 = 1,\; x_2 = -1$. Objetivo solo en el segundo paso: $y_2 = 0.2$.
+- Pesos iniciales: $W_{xh} = 0.5,\; W_{hh} = 0.1$. Estado inicial $h_0 = 0$.
+- Pérdida: $\mathcal{L} = \tfrac{1}{2}(h_2 - y_2)^2$.
 
 ### Paso hacia delante
 
 - $a_1 = 0.5 \cdot 1 + 0.1 \cdot 0 = 0.5 \ \Rightarrow\ h_1 = \tanh(0.5) \approx 0.462$
 - $a_2 = 0.5 \cdot (-1) + 0.1 \cdot 0.462 = -0.454 \ \Rightarrow\ h_2 = \tanh(-0.454) \approx -0.426$
-- Pérdida (MSE solo en $t=2$): $\mathcal{L} = \tfrac{1}{2}(h_2 - y_2)^2 = 0.5 \cdot (-0.426 - 0.2)^2 \approx 0.195$
+- Pérdida: $\mathcal{L} = 0.5 \cdot (-0.426 - 0.2)^2 \approx 0.195$
 
-### Gradientes por BPTT (2 pasos)
+### Paso hacia atrás (BPTT con 2 pasos)
 
-- Derivadas locales: $\frac{\partial \mathcal{L}}{\partial h_2} = h_2 - y_2 \approx -0.626$; $\frac{\partial h_2}{\partial a_2} = 1 - \tanh^2(a_2) \approx 0.819$.
-- Influencia a $t=2$: $\frac{\partial \mathcal{L}}{\partial W_{xh}} = \frac{\partial \mathcal{L}}{\partial h_2}\frac{\partial h_2}{\partial a_2} x_2 \approx 0.512$; $\frac{\partial \mathcal{L}}{\partial W_{hh}} \approx -0.236$.
-- Propagación a $t=1$: $\frac{\partial \mathcal{L}}{\partial h_1} = \frac{\partial \mathcal{L}}{\partial h_2} W_{hh} \frac{\partial h_2}{\partial a_2} \approx -0.051$.
-- Derivada en $t=1$: $\frac{\partial h_1}{\partial a_1} = 1 - \tanh^2(0.5) \approx 0.787 \Rightarrow \frac{\partial \mathcal{L}}{\partial W_{xh}} = \frac{\partial \mathcal{L}}{\partial h_1}\frac{\partial h_1}{\partial a_1} x_1 \approx -0.040$.
-- Gradientes totales: $\nabla_{W_{xh}} \mathcal{L} \approx 0.472$; $\nabla_{W_{hh}} \mathcal{L} \approx -0.236$.
+- Error en $t=2$: $\delta_2 = \dfrac{\partial \mathcal{L}}{\partial a_2} = (h_2 - y_2)(1 - h_2^2) \approx -0.626 \cdot 0.819 \approx -0.512$
+- Error propagado a $t=1$: $\delta_1 = \dfrac{\partial \mathcal{L}}{\partial a_1} = \delta_2\, W_{hh}\, (1 - h_1^2) \approx -0.512 \cdot 0.1 \cdot 0.787 \approx -0.040$
+- Cada peso suma sus contribuciones en los dos pasos:
+
+| | $t = 2$ | $t = 1$ | Total |
+|---|---|---|---|
+| $\dfrac{\partial \mathcal{L}}{\partial W_{xh}} = \sum_t \delta_t\, x_t$ | $-0.512 \cdot (-1) = 0.512$ | $-0.040 \cdot 1 = -0.040$ | $0.472$ |
+| $\dfrac{\partial \mathcal{L}}{\partial W_{hh}} = \sum_t \delta_t\, h_{t-1}$ | $-0.512 \cdot 0.462 = -0.236$ | $-0.040 \cdot 0 = 0$ | $-0.236$ |
 
 ### Actualización (descenso del gradiente)
 
-- Con tasa de aprendizaje $\eta = 0.1$:
-  - $W_{xh} \leftarrow 0.5 - 0.1 \cdot 0.472 \approx 0.453$
-  - $W_{hh} \leftarrow 0.1 - 0.1 \cdot (-0.236) \approx 0.124$
-- Tras la actualización, la señal recurrente (peso $W_{hh}$) aumenta ligeramente para corregir el error en el segundo paso.
+Con tasa de aprendizaje $\eta = 0.1$:
 
-### Prácticas recomendadas
+- $W_{xh} \leftarrow 0.5 - 0.1 \cdot 0.472 \approx 0.453$
+- $W_{hh} \leftarrow 0.1 - 0.1 \cdot (-0.236) \approx 0.124$
 
-- Al apilar capas recurrentes, propaga toda la secuencia a la capa superior (salida por paso) para no perder contexto.
-- Para texto o secuencias categóricas, usa representaciones densas (embeddings) y longitudes homogéneas.
-- En series largas, usa BPTT truncado y validación temporal para controlar deriva y sobreajuste.
+. . .
+
+Tras la actualización, el peso recurrente $W_{hh}$ aumenta ligeramente: la red da más importancia al paso anterior para corregir el error del segundo paso.
+
+## RNN profundas
+
+Se apilan varias capas recurrentes para aumentar la capacidad. La capa $l$ recibe como entrada la secuencia de estados de la capa $l-1$:
+
+$$
+h_t^{(l)} = f\left(W^{(l)}_{xh}\, h_t^{(l-1)} + W^{(l)}_{hh}\, h_{t-1}^{(l)} + b^{(l)}\right), \qquad h_t^{(0)} = x_t
+$$
+
+- Cada capa debe propagar **toda la secuencia** a la capa superior (una salida por paso) para no perder contexto.
+- La normalización (LayerNorm, WeightNorm) ayuda a estabilizar las capas profundas.
+
+## {background-color= .myblue}
+
+:::{.main-title}
+LSTM y GRU
+:::
+
+## La idea de la LSTM
+
+- Añade una **celda de memoria** $c_t$ que recorre la secuencia como una "cinta transportadora".
+- La celda se actualiza **sumando**, no multiplicando: crea un camino aditivo por el que el gradiente fluye sin desvanecerse.
+- Tres **puertas** (valores entre 0 y 1) deciden qué se olvida, qué se escribe y qué se lee.
+
+[Hochreiter y Schmidhuber (1997) · Olah (2015), *Understanding LSTM Networks*]{.mygray style="font-size:0.7em"}
+
+### Las ecuaciones de la LSTM
+
+$$
+\begin{aligned}
+f_t &= \sigma(W_f [h_{t-1}, x_t] + b_f) && \text{puerta de olvido} \\
+i_t &= \sigma(W_i [h_{t-1}, x_t] + b_i) && \text{puerta de entrada} \\
+\tilde{c}_t &= \tanh(W_c [h_{t-1}, x_t] + b_c) && \text{candidato} \\
+c_t &= f_t \odot c_{t-1} + i_t \odot \tilde{c}_t && \text{estado de la celda} \\
+o_t &= \sigma(W_o [h_{t-1}, x_t] + b_o) && \text{puerta de salida} \\
+h_t &= o_t \odot \tanh(c_t) && \text{estado oculto}
+\end{aligned}
+$$
+
+$[h_{t-1}, x_t]$ es la concatenación del estado anterior y la entrada, y $\odot$ el producto elemento a elemento.
+
+### Esquema de la celda LSTM
+
+![](img/09-redes-neuronales-recurrentes/neurona-lstm){width=90%}
+
+### ¿Qué hace cada puerta?
+
+| Puerta | Pregunta que responde |
+|---|---|
+| Olvido $f_t$ | ¿Qué parte de la memoria anterior conservo? |
+| Entrada $i_t$ | ¿Cuánto de la información nueva escribo? |
+| Salida $o_t$ | ¿Qué parte de la memoria muestro como estado oculto? |
+
+. . .
+
+Si $f_t \approx 1$ e $i_t \approx 0$, la memoria se copia intacta: $c_t \approx c_{t-1}$.
+Así la LSTM puede recordar durante muchos pasos.
+
+## La GRU (*Gated Recurrent Unit*)
+
+Simplifica la LSTM: **dos puertas** y sin celda de memoria separada.
+
+$$
+\begin{aligned}
+z_t &= \sigma(W_z [h_{t-1}, x_t] + b_z) && \text{puerta de actualización} \\
+r_t &= \sigma(W_r [h_{t-1}, x_t] + b_r) && \text{puerta de reinicio} \\
+\tilde{h}_t &= \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h) && \text{candidato} \\
+h_t &= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t && \text{estado oculto}
+\end{aligned}
+$$
+
+[Cho et al. (2014)]{.mygray style="font-size:0.7em"}
+
+### Esquema de la celda GRU
+
+![](img/09-redes-neuronales-recurrentes/neurona-gru){width=80%}
+
+## LSTM frente a GRU
+
+| | LSTM | GRU |
+|---|---|---|
+| Puertas | 3 | 2 |
+| Memoria | $c_t$ y $h_t$ | solo $h_t$ |
+| Parámetros | $4\,n(n + d + 1)$ | $3\,n(n + d + 1)$ |
+| Coste | mayor | ~25 % menor |
+| Rendimiento | parecido en la mayoría de problemas | parecido |
+
+$n$ = unidades ocultas, $d$ = variables de entrada.
+
+## Ejercicio (5 min)
+
+¿Cuántos parámetros tiene una capa con **32 unidades** y **5 variables de entrada**?
+
+1. Una LSTM.
+2. Una GRU.
+
+. . .
+
+- LSTM: $4 \cdot 32 \cdot (32 + 5 + 1) = 4\,864$
+- GRU: $3 \cdot 32 \cdot (32 + 5 + 1) = 3\,648$
+
+::: {.notes}
+Algunas implementaciones de la GRU usan dos sesgos por puerta: 3·32·(32+5+2) = 3 744.
+:::
+
+## {background-color= .myblue}
+
+:::{.main-title}
+Las RNN en la práctica
+:::
+
+## Arquitecturas
+
+- **Capas apiladas:** la primera devuelve toda la secuencia y la siguiente la procesa.
+- **Bidireccionales:** leen la secuencia en ambos sentidos. Útiles para clasificar secuencias completas, pero **no para predecir el futuro**.
+- **Predicción a varios pasos:**
+  - *Recursiva*: se predice un paso y se realimenta. Acumula errores.
+  - *Directa*: un modelo (o una salida) por horizonte.
+- Para texto o secuencias categóricas se usan **representaciones densas** (*embeddings*) y secuencias de longitud homogénea.
+
+## Estabilidad y regularización
+
+- **Inicialización** ortogonal en $W_{hh}$ y Xavier/He en $W_{xh}$.
+- **Recorte del gradiente**: limitar la norma $L_2$ o el valor absoluto.
+- **Dropout** en las entradas y **dropout recurrente** en el estado, con la misma máscara en todos los pasos.
+- **Regularización $L_2$** y **parada temprana** con un tramo de validación temporal.
+- **Pérdida** adecuada: error cuadrático medio en regresión y entropía cruzada en clasificación.
+- Fijar **semillas** y repetir el entrenamiento: los resultados varían.
+
+## Diseño de ventanas y preparación de datos
+
+- **Longitud de ventana** $L$: suficiente para capturar la estacionalidad o la dependencia.
+- **Paso** (*stride*) $s$: controla el solapamiento. Un paso pequeño da más muestras, pero más correlacionadas.
+- **Escalado** ajustado **solo** con el tramo de entrenamiento, por ventana o global, para evitar deriva numérica.
+- **Transformaciones** que estabilizan la varianza, como el logaritmo.
+- En series largas, BPTT truncada y validación temporal para controlar la deriva y el sobreajuste.
+
+## Validación temporal
+
+Nunca se barajan las muestras: el futuro no puede entrenar al pasado.
+
+::: {style="font-size:0.65em"}
+```text
+Partición simple:   [====== entrenamiento ======][== validación ==][== test ==]
+
+Walk-forward:       [=== entrenamiento ===][test]
+                    [===== entrenamiento =====][test]
+                    [======= entrenamiento =======][test]
+```
+:::
+
+- Dejar un **hueco** entre tramos si los objetivos se solapan.
+- El test se usa **una sola vez**, al final.
+
+[Hyndman y Athanasopoulos, *FPP3*, sección 5.10]{.mygray style="font-size:0.7em"}
+
+## Errores típicos en finanzas
+
+- **Fuga de información del futuro** (*look-ahead bias*): escalar con toda la serie, usar datos no disponibles en $t$.
+- **Sesgo de supervivencia:** usar solo los activos que siguen cotizando hoy.
+- **Sobreajuste por búsqueda:** probar cientos de modelos y quedarse con el mejor en test.
+- **Ignorar los costes de transacción** al evaluar estrategias.
+
+## Modelos de referencia obligatorios
+
+Una red solo es útil si mejora a modelos sencillos:
+
+- **Paseo aleatorio:** mañana igual que hoy.
+- **Media histórica.**
+- **Modelos econométricos:** ARIMA para niveles, GARCH y HAR para volatilidad.
+
+. . .
+
+**Hacia dónde ha ido el campo:** redes convolucionales temporales (TCN) y Transformers. Las RNN siguen siendo una base sólida y fácil de entender.
+
+[Chollet, *Deep Learning with Python*, cap. de series temporales · Sezer, Gudelek y Ozbayoglu (2020)]{.mygray style="font-size:0.7em"}
+
+## Práctica
+
+La práctica de este tema, **predecir la volatilidad del S&P 500** con LSTM y GRU, está en una [presentación aparte](09-redes-neuronales-recurrentes-practica.html).
+
+## Bibliografía (I) {.smaller}
+
+**Introducción e intuición**
+
+- Olah, C. (2015). [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/).
+- Karpathy, A. (2015). [The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/).
+- Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. [Dive into Deep Learning](https://d2l.ai), caps. 9 y 10.
+
+**Libros**
+
+- Goodfellow, I., Bengio, Y. y Courville, A. (2016). [Deep Learning](https://www.deeplearningbook.org), cap. 10. MIT Press.
+- Chollet, F. (2021). *Deep Learning with Python*, 2.ª ed. Manning.
+- Hyndman, R. J. y Athanasopoulos, G. (2021). [Forecasting: Principles and Practice](https://otexts.com/fpp3/), 3.ª ed. OTexts.
+
+### Bibliografía (II) {.smaller}
+
+**Artículos sobre redes recurrentes**
+
+- Elman, J. L. (1990). Finding Structure in Time. *Cognitive Science*, 14(2), 179–211.
+- Werbos, P. J. (1990). Backpropagation through time: what it does and how to do it. *Proceedings of the IEEE*, 78(10), 1550–1560.
+- Bengio, Y., Simard, P. y Frasconi, P. (1994). Learning long-term dependencies with gradient descent is difficult. *IEEE Trans. Neural Networks*, 5(2), 157–166.
+- Hochreiter, S. y Schmidhuber, J. (1997). Long Short-Term Memory. *Neural Computation*, 9(8), 1735–1780.
+- Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. *EMNLP 2014*.
+
+**Finanzas y evaluación de predicciones**
+
+- Fischer, T. y Krauss, C. (2018). Deep learning with LSTM networks for financial market predictions. *EJOR*, 270(2), 654–669.
+- Sezer, O. B., Gudelek, M. U. y Ozbayoglu, A. M. (2020). Financial time series forecasting with deep learning: A systematic literature review: 2005–2019. *Applied Soft Computing*, 90, 106181.
+- Corsi, F. (2009). A Simple Approximate Long-Memory Model of Realized Volatility. *J. Financial Econometrics*, 7(2), 174–196.
+- Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. *J. Econometrics*, 160(1), 246–256.
+- Diebold, F. X. y Mariano, R. S. (1995). Comparing Predictive Accuracy. *J. Business & Economic Statistics*, 13(3), 253–263.

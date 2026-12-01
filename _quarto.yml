@@ -1,25 +1,39 @@
 project:
   output-dir: "docs"
+  render:
+    - index.qmd
+    - 01-introduccion.qmd
+    - 08-redes-neuronales-feed-forward.qmd
+    - 09-redes-neuronales-recurrentes.qmd
+    - 09-redes-neuronales-recurrentes-practica.qmd
 
-execute: 
+lang: es
+
+language:
+  callout-tip-title: "Ayuda"
+  callout-note-title: "Nota"
+  callout-important-title: "Importante"
+  callout-warning-title: "Advertencia"
+  callout-caution-title: "Precaución"
+
+author: "Alfredo Sánchez Alberca"
+
+execute:
   echo: true
   cache: true
   freeze: auto
 
 format:
-  revealjs:
-    theme: [default,custom.scss]
-    logo: img/logos/sticker.png
+  clean-revealjs:
+    theme: [default, custom.scss]
+    logo: img/logos/ceu-san-pablo.png
     navigation-mode: vertical
-    footer: <https://aprendeconalf.es/aprendizaje-automatico/>
+    slide-level: 3
+    footer: "[Aprendizaje automático](https://aprendeconalf.es/aprendizaje-automatico/)"
     code-line-numbers: false
-    code-tools:
-      code-block-bg: true
-      code-block-border-Izquierda: "#31BAE9"
-    highlight-style: github
-    callout-appearance: simple
+    highlight-style: atom-one
+    callout-appearance: default
     default-image-extension: svg
-    #incremental: true
     toc: true
     toc-depth: 1
     chalkboard: true

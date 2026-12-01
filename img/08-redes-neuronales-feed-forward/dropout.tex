@@ -1,0 +1,25 @@
+% Dropout: en cada paso de entrenamiento se apagan neuronas al azar
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[sn/.style={circle, draw, minimum size=0.65cm, inner sep=0},
+  off/.style={sn, fill=gray!10, draw=gray!50}]
+  \foreach \sx/\titulo/\drop in {0/Red completa/{}, 6/Con dropout ($p=0.5$)/{1-2,2-1,2-3}}{
+    \begin{scope}[xshift=\sx cm]
+      \foreach \i in {1,...,3}{\node[sn, fill=green!30] (\sx-0-\i) at (0,-\i) {};}
+      \foreach \l in {1,2}{\foreach \i in {1,...,4}{\node[sn, fill=blue!30] (\sx-\l-\i) at (1.5*\l,-\i+0.5) {};}}
+      \node[sn, fill=red!30] (\sx-3-1) at (4.5,-2) {};
+      \node[font=\small\bfseries] at (2.25,0.9) {\titulo};
+    \end{scope}
+  }
+  % Conexiones de la red completa
+  \foreach \i in {1,...,3}{\foreach \j in {1,...,4}{\draw[gray] (0-0-\i) -- (0-1-\j);}}
+  \foreach \i in {1,...,4}{\foreach \j in {1,...,4}{\draw[gray] (0-1-\i) -- (0-2-\j);}}
+  \foreach \i in {1,...,4}{\draw[gray] (0-2-\i) -- (0-3-1);}
+  % Red con dropout: se apagan h^{(1)}_2, h^{(2)}_1 y h^{(2)}_3
+  \foreach \n in {6-1-2, 6-2-1, 6-2-3}{\node[off] at (\n) {}; \draw[red!70!black, thick] ($(\n)+(-0.22,-0.22)$) -- ($(\n)+(0.22,0.22)$) ($(\n)+(-0.22,0.22)$) -- ($(\n)+(0.22,-0.22)$);}
+  \foreach \i in {1,...,3}{\foreach \j in {1,3,4}{\draw[gray] (6-0-\i) -- (6-1-\j);}}
+  \foreach \i in {1,3,4}{\foreach \j in {2,4}{\draw[gray] (6-1-\i) -- (6-2-\j);}}
+  \foreach \i in {2,4}{\draw[gray] (6-2-\i) -- (6-3-1);}
+\end{tikzpicture}
+\end{document}

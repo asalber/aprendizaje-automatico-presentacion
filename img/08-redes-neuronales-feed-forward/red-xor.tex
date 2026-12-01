@@ -1,0 +1,29 @@
+% Red 2-2-1 para aprender XOR, con la notación de pesos
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}
+  \node[input neuron] (I-1) at (0,1.5) {$x_1$};
+  \node[input neuron] (I-2) at (0,-1.5) {$x_2$};
+  \node[bias neuron] (B-I) at (0,3.2) {1};
+  \node[hidden neuron] (H-1) at (4,1.5) {$h_1$};
+  \node[hidden neuron] (H-2) at (4,-1.5) {$h_2$};
+  \node[bias neuron] (B-H) at (4,3.2) {1};
+  \node[output neuron] (O) at (8,0) {$\hat{y}$};
+  \draw[conn] (I-1) -- (H-1) node[pos=0.6, above, font=\small] {$w^{(1)}_{11}$};
+  \draw[conn] (I-2) -- (H-2) node[pos=0.6, below, font=\small] {$w^{(1)}_{22}$};
+  \draw[conn] (I-1) -- (H-2) node[pos=0.22, above, sloped, font=\small] {$w^{(1)}_{21}$};
+  \draw[conn] (I-2) -- (H-1) node[pos=0.22, below, sloped, font=\small] {$w^{(1)}_{12}$};
+  \draw[conn] (B-I) -- (H-1) node[pos=0.5, above, sloped, font=\small] {$b^{(1)}_1$};
+  \draw[conn] (B-I) -- (H-2) node[pos=0.72, above, sloped, font=\small] {$b^{(1)}_2$};
+  \foreach \j in {1,2}{\draw[conn] (H-\j) -- (O) node[weight] {$w^{(2)}_{1\j}$};}
+  \draw[conn] (B-H) -- (O) node[weight] {$b^{(2)}$};
+  \node[font=\small] at (0,-2.7) {Entrada};
+  \node[font=\small] at (4,-2.7) {Capa oculta};
+  \node[font=\small] at (8,-2.7) {Salida};
+  \node[font=\small, align=left, anchor=west] at (9,0.9) {$z_j^{(1)} = w^{(1)}_{j1}x_1 + w^{(1)}_{j2}x_2 + b^{(1)}_j$};
+  \node[font=\small, align=left, anchor=west] at (9,0.3) {$h_j = \sigma\big(z_j^{(1)}\big)$};
+  \node[font=\small, align=left, anchor=west] at (9,-0.3) {$z^{(2)} = w^{(2)}_{11}h_1 + w^{(2)}_{12}h_2 + b^{(2)}$};
+  \node[font=\small, align=left, anchor=west] at (9,-0.9) {$\hat{y} = \sigma\big(z^{(2)}\big)$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,30 @@
+% Estilos comunes para los diagramas del capítulo de redes feed forward.
+% Basados en los diagramas de asalber/analisis-talleres (img/perceptron).
+\usepackage{amsmath,amssymb}
+% Fuente del texto: Source Sans Pro, la misma que la presentación (compilar con LuaLaTeX).
+% Las fórmulas mantienen la fuente matemática de LaTeX.
+\usepackage[no-math]{fontspec}
+\setmainfont{source-sans-pro-regular.ttf}[
+  Path=../fuentes/,
+  BoldFont=source-sans-pro-semibold.ttf,
+  ItalicFont=source-sans-pro-italic.ttf,
+  BoldItalicFont=source-sans-pro-semibolditalic.ttf]
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes,decorations.pathreplacing,fit,backgrounds,patterns}
+\tikzset{
+  neuron/.style={circle, draw, minimum size=1cm, inner sep=1pt},
+  input neuron/.style={neuron, fill=green!30},
+  hidden neuron/.style={neuron, fill=blue!30},
+  output neuron/.style={neuron, fill=red!30},
+  bias neuron/.style={neuron, fill=gray!30, minimum size=0.8cm},
+  input/.style={rectangle, draw, minimum size=0.6cm, fill=green!20},
+  output/.style={rectangle, draw, minimum size=0.6cm, fill=red!20},
+  weight/.style={font=\small, midway, above, sloped},
+  conn/.style={-{Latex[length=2mm]}},
+}
+% Ejes y funciones de activación en miniatura (para dibujar dentro de una neurona)
+\newcommand{\addaxes}{\draw[->, gray] (-0.4,0) -- (0.4,0); \draw[->, gray] (0,-0.4) -- (0,0.4);}
+\newcommand{\stepfunc}{\draw[thick, blue] (-0.35,-0.25) -- (0,-0.25) -- (0,0.25) -- (0.35,0.25);}
+\newcommand{\sigmoidfunc}{\draw[thick, blue, domain=-0.38:0.38, samples=40] plot (\x, {0.5/(1+exp(-14*\x))-0.25});}
+\newcommand{\relufunc}{\draw[thick, blue] (-0.35,-0.2) -- (0,-0.2) -- (0.35,0.25);}

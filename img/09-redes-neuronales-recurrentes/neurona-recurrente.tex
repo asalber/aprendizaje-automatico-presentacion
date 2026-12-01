@@ -1,0 +1,29 @@
+% Neurona recurrente: el estado oculto se realimenta como entrada en el paso siguiente
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[lab/.style={font=\small}]
+  \node[input] (x) at (0,1.4) {$x_t$};
+  \node[input, fill=blue!15] (hprev) at (0,-0.4) {$h_{t-1}$};
+  \node[input, fill=gray!30] (b) at (0,3.0) {$1$};
+  \node[neuron, minimum size=1.2cm] (sum) at (3.2,0.9) {\Large $\sum$};
+  \draw[conn] (b) -- (sum) node[weight] {$b_h$};
+  \draw[conn] (x) -- (sum) node[weight] {$W_{xh}$};
+  \draw[conn, thick, orange!80!black] (hprev) -- (sum) node[weight, black] {$W_{hh}$};
+  \node[neuron, minimum size=1.2cm] (act) at (5.4,0.9) {};
+  \begin{scope}[shift={(act.center)}] \addaxes \sigmoidfunc \end{scope}
+  \node[above=1mm of act, lab] {$f$};
+  \draw[conn] (sum) -- (act) node[weight] {$a_t$};
+  \node[hidden neuron, minimum size=1cm] (h) at (7.6,0.9) {$h_t$};
+  \draw[conn] (act) -- (h);
+  \node[neuron, minimum size=1.2cm] (g) at (9.9,0.9) {$g$};
+  \draw[conn] (h) -- (g) node[weight] {$W_{hy}$};
+  \node[output] (y) at (12.0,0.9) {$\hat{y}_t$};
+  \draw[conn] (g) -- (y);
+  % Realimentación
+  \node[rectangle, draw, rounded corners, fill=orange!20, lab] (d) at (4.3,-1.9) {retardo de un paso};
+  \draw[conn, thick, orange!80!black] (h.south) |- (d.east);
+  \draw[conn, thick, orange!80!black] (d.west) -| (hprev.south);
+  \node[align=center, lab] at (6.0,3.0) {$h_t = f(W_{xh}x_t + W_{hh}h_{t-1} + b_h)$\\[2pt] $\hat{y}_t = g(W_{hy}h_t + b_y)$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,26 @@
+% Evolución de la frontera de decisión w1 x1 + w2 x2 + b = 0 al aprender el AND
+% Pesos: iniciales (0.3, -0.1, 0.2); tras la época 1 (0.2891, -0.1030, 0.0575);
+% tras 1000 épocas (4.6710, 4.6672, -7.0939). Entrenamiento ejemplo a ejemplo con eta = 0.5.
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=9cm, height=9cm, axis equal image, xmin=-1, xmax=1.5, ymin=-0.5, ymax=1.5,
+  axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xtick={1}, ytick={1},
+  legend style={font=\small, at={(1.03,0.5)}, anchor=west, draw=none, cells={anchor=west}},
+  every axis plot/.append style={very thick}, samples=2, domain=-1:1.5, clip=true]
+  % Rectas: x2 = -(w1 x1 + b)/w2
+  \addplot[gray, dashed] {-(0.3*x + 0.2)/(-0.1)};
+  \addlegendentry{Pesos iniciales: $0.3x_1 - 0.1x_2 + 0.2 = 0$}
+  \addplot[orange!90!black] {-(0.2891*x + 0.0575)/(-0.1030)};
+  \addlegendentry{Tras la época 1: $0.289x_1 - 0.103x_2 + 0.058 = 0$}
+  \addplot[green!50!black] {-(4.6710*x - 7.0939)/4.6672};
+  \addlegendentry{Tras 1000 épocas: $4.671x_1 + 4.667x_2 - 7.094 = 0$}
+  % Ejemplos
+  \addplot[only marks, mark=*, mark size=3.5pt, draw=blue!60!black, fill=white, thick] coordinates {(0,0) (0,1) (1,0)};
+  \addlegendentry{$y = 0$}
+  \addplot[only marks, mark=*, mark size=3.5pt, red!80!black] coordinates {(1,1)};
+  \addlegendentry{$y = 1$}
+\end{axis}
+\end{tikzpicture}
+\end{document}

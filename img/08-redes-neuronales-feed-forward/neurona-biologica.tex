@@ -1,0 +1,57 @@
+% Neurona biológica esquemática y sinapsis con una segunda neurona
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  dend/.style={draw=orange!70!black, line width=1.6pt, line cap=round},
+  dend2/.style={draw=orange!70!black, line width=1pt, line cap=round},
+  lab/.style={font=\small, align=center},
+  pointer/.style={-{Latex[length=1.6mm]}, gray!70!black, thin}]
+  % ---------- Neurona 1 ----------
+  % Dendritas
+  \foreach \a/\l in {150/1.4, 180/1.6, 210/1.4, 115/1.2, 245/1.2}{
+    \draw[dend] (\a:0.7) -- (\a:\l) coordinate (d\a);
+    \draw[dend2] (d\a) -- ++(\a+25:0.6);
+    \draw[dend2] (d\a) -- ++(\a-25:0.6);
+  }
+  % Soma y núcleo
+  \fill[orange!30, draw=orange!70!black, line width=1pt] (0,0) ellipse (0.95 and 0.8);
+  \fill[orange!70!black!60] (-0.1,0.05) circle (0.25);
+  % Axón
+  \draw[orange!70!black, line width=2pt] (0.95,0) -- (6.4,0);
+  % Terminales axónicos
+  \foreach \y in {0.7, 0.25, -0.25, -0.7}{
+    \draw[orange!70!black, line width=1.2pt] (6.4,0) .. controls (6.8,0) .. (7.3,\y);
+    \fill[orange!70!black] (7.38,\y) circle (0.09);
+  }
+  % ---------- Neurona 2 (receptora) ----------
+  \begin{scope}[xshift=10.2cm]
+    \foreach \a/\l in {150/1.4, 180/1.7, 210/1.4, 30/1.3, 330/1.3}{
+      \draw[dend] (\a:0.7) -- (\a:\l) coordinate (e\a);
+      \draw[dend2] (e\a) -- ++(\a+25:0.5);
+      \draw[dend2] (e\a) -- ++(\a-25:0.5);
+    }
+    \fill[orange!30, draw=orange!70!black, line width=1pt] (0,0) ellipse (0.95 and 0.8);
+    \fill[orange!70!black!60] (0.1,0.05) circle (0.25);
+    \draw[orange!70!black, line width=2pt] (0,-0.8) -- (0,-1.9);
+    \draw[orange!70!black, line width=2pt, dashed] (0,-1.9) -- (0,-2.4);
+  \end{scope}
+  % Zona sináptica
+  \draw[gray, dashed, rounded corners] (7.1,-1.0) rectangle (8.55,1.0);
+  % ---------- Etiquetas ----------
+  \node[lab] (ldend) at (-2.2,2.0) {Dendritas\\(entradas)};
+  \draw[pointer] (ldend) -- (-1.35,0.95);
+  \node[lab] (lsoma) at (0,-2.2) {Soma\\(integra las señales)};
+  \draw[pointer] (lsoma) -- (0.2,-0.75);
+  \node[lab] (lnuc) at (1.0,1.7) {Núcleo};
+  \draw[pointer] (lnuc) -- (-0.05,0.3);
+  \node[lab] (laxon) at (3.3,-1.5) {Axón\\(transmite el impulso)};
+  \draw[pointer] (laxon) -- (3.3,-0.05);
+  \node[lab] (lterm) at (6.6,1.75) {Terminales\\axónicos};
+  \draw[pointer] (lterm) -- (7.2,0.8);
+  \node[lab] (lsin) at (7.85,-1.6) {Sinapsis\\(peso)};
+  \draw[pointer] (lsin) -- (7.85,-1.05);
+  \node[font=\small\bfseries] at (0,2.6) {Neurona presináptica};
+  \node[font=\small\bfseries] at (10.2,2.6) {Neurona postsináptica};
+\end{tikzpicture}
+\end{document}
