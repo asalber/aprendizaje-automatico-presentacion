@@ -9,7 +9,8 @@
   \node[output neuron] (y) at (0,4) {$\hat{y}_t$};
   \draw[conn] (x) -- (h) node[midway, right, lab] {$W_{xh}$};
   \draw[conn] (h) -- (y) node[midway, right, lab] {$W_{hy}$};
-  \draw[conn, thick, orange!80!black] (h.west) to[out=180, in=-90] ++(-0.9,0.6) to[out=90, in=180] ++(0.5,0.6) node[left=3mm, lab, black] {$W_{hh}$} to[out=0, in=120] (h.north west);
+  \draw[conn, thick, orange!80!black] (h.155) arc[start angle=35, end angle=325, radius=0.5cm];
+  \node[lab, anchor=east] at (-1.42,1.92) {$W_{hh}$};
   \node[font=\Large] at (2.2,2) {$=$};
   % ---------- Forma desenrollada ----------
   \node[hidden neuron, fill=gray!20] (h0) at (3.4,2) {$h_0$};
