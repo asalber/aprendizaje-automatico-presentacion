@@ -6,6 +6,7 @@ institute: Universidad CEU San Pablo
 logo: img/logos/ceu-san-pablo.png
 fig-align: center
 lang: es
+footer: "Práctica de redes neuronales recurrentes"
 ---
 
 ## El caso
