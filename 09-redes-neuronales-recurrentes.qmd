@@ -428,16 +428,27 @@ $$
 f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tanh(2x_t), \qquad o_t = \sigma(2)
 $$
 
-| $t$ | $x_t$ | $f_t$ | $i_t$ | $\tilde{c}_t$ | $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ | $h_t = o_t \tanh(c_t)$ |
-|---|---|---|---|---|---|---|
-| 0 | | | | | $0$ | $0$ |
-| 1 | $1$ | $1.000$ | $0.881$ | $0.964$ | $0 + 0.881 \cdot 0.964 = 0.849$ | $0.608$ |
-| 2 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.849 = 0.809$ | $0.589$ |
-| 3 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.809 = 0.770$ | $0.570$ |
-| 4 | $-1$ | $0.047$ | $0.002$ | $-0.964$ | $0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034$ | $0.030$ |
-| 5 | $0$ | $0.953$ | $0.119$ | $0$ | $0.953 \cdot 0.034 = 0.033$ | $0.029$ |
+Valores de las puertas y del candidato en cada paso ($o_t = \sigma(2) = 0.881$ en todos):
 
-: {.striped}
+| $t$ | $x_t$ | $f_t$ | $i_t$ | $\tilde{c}_t$ |
+|---|---|---|---|---|
+| 1 | $1$ | $1.000$ | $0.881$ | $0.964$ |
+| 2 | $0$ | $0.953$ | $0.119$ | $0$ |
+| 3 | $0$ | $0.953$ | $0.119$ | $0$ |
+| 4 | $-1$ | $0.047$ | $0.002$ | $-0.964$ |
+| 5 | $0$ | $0.953$ | $0.119$ | $0$ |
+
+### Ejemplo: actualización de la celda paso a paso
+
+Partiendo de $c_0 = 0$:
+
+| $t$ | $c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t$ | $h_t = o_t \tanh(c_t)$ |
+|---|---|---|
+| 1 | $1.000 \cdot 0 + 0.881 \cdot 0.964 = 0.849$ | $0.881 \cdot \tanh(0.849) = 0.608$ |
+| 2 | $0.953 \cdot 0.849 + 0.119 \cdot 0 = 0.809$ | $0.881 \cdot \tanh(0.809) = 0.589$ |
+| 3 | $0.953 \cdot 0.809 + 0.119 \cdot 0 = 0.770$ | $0.881 \cdot \tanh(0.770) = 0.570$ |
+| 4 | $0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034$ | $0.881 \cdot \tanh(0.034) = 0.030$ |
+| 5 | $0.953 \cdot 0.034 + 0.119 \cdot 0 = 0.033$ | $0.881 \cdot \tanh(0.033) = 0.029$ |
 
 ### Ejemplo: evolución de la memoria
 
@@ -471,6 +482,68 @@ $$
 ### Esquema de la celda GRU
 
 ![](img/09-redes-neuronales-recurrentes/neurona-gru){width=80%}
+
+### ¿Qué hace cada puerta de la GRU?
+
+| Puerta | Pregunta que responde |
+|---|---|
+| Actualización $z_t$ | ¿Cuánto del estado cambio por el candidato? |
+| Reinicio $r_t$ | ¿Cuánto del estado anterior uso para calcular el candidato? |
+
+- **Actualización:** $h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$ es una **media ponderada** entre el estado anterior y el candidato.
+  - $z_t \approx 0$: se **conserva** el estado, $h_t \approx h_{t-1}$.
+  - $z_t \approx 1$: se **sustituye** por el candidato, $h_t \approx \tilde{h}_t$.
+- **Reinicio:** con $r_t \approx 0$ el candidato **ignora el pasado** y depende solo de $x_t$; con $r_t \approx 1$ se calcula como en una RNN simple.
+
+### La GRU frente a la LSTM
+
+- Una sola puerta $z_t$ hace el trabajo de las puertas de olvido y de entrada de la LSTM: $1 - z_t$ hace de $f_t$ y $z_t$ hace de $i_t$. Lo que se escribe es lo que se olvida.
+- No hay celda separada ni puerta de salida: el estado $h_t$ es a la vez la **memoria** y la **salida**.
+- Dimensiones: $z_t, r_t, \tilde{h}_t, h_t$ son $n \times 1$ y los pesos $W_z, W_r, W_h$ son $n \times (n + d)$.
+- Como en la LSTM, $\partial h_t / \partial h_{t-1}$ contiene el término $\operatorname{diag}(1 - z_t)$: si $z_t \approx 0$, el gradiente **no se desvanece**.
+
+### Ejemplo: una GRU con una sola unidad
+
+Una unidad que **guarda** un valor $v_t$ cuando llega una señal de escritura $e_t = 1$, y lo mantiene mientras $e_t = 0$. La entrada es $x_t = (v_t, e_t)$:
+
+$$
+z_t = \sigma(6e_t - 3), \qquad r_t = \sigma(3 - 6e_t), \qquad \tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})
+$$
+
+Valores de las puertas en cada paso:
+
+| $t$ | $(v_t, e_t)$ | $z_t$ | $r_t$ |
+|---|---|---|---|
+| 1 | $(1, 1)$ | $0.953$ | $0.047$ |
+| 2 | $(0, 0)$ | $0.047$ | $0.953$ |
+| 3 | $(0, 0)$ | $0.047$ | $0.953$ |
+| 4 | $(-1, 1)$ | $0.953$ | $0.047$ |
+| 5 | $(0, 0)$ | $0.047$ | $0.953$ |
+
+### Ejemplo: actualización del estado de la GRU paso a paso
+
+Partiendo de $h_0 = 0$:
+
+| $t$ | $\tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})$ | $h_t = (1 - z_t)\, h_{t-1} + z_t\, \tilde{h}_t$ |
+|---|---|---|
+| 1 | $\tanh(2 + 0.047 \cdot 0) = 0.964$ | $0.047 \cdot 0 + 0.953 \cdot 0.964 = 0.918$ |
+| 2 | $\tanh(0 + 0.953 \cdot 0.918) = 0.704$ | $0.953 \cdot 0.918 + 0.047 \cdot 0.704 = 0.908$ |
+| 3 | $\tanh(0 + 0.953 \cdot 0.908) = 0.699$ | $0.953 \cdot 0.908 + 0.047 \cdot 0.699 = 0.898$ |
+| 4 | $\tanh(-2 + 0.047 \cdot 0.898) = -0.961$ | $0.047 \cdot 0.898 - 0.953 \cdot 0.961 = -0.873$ |
+| 5 | $\tanh(0 - 0.953 \cdot 0.873) = -0.681$ | $-0.953 \cdot 0.873 - 0.047 \cdot 0.681 = -0.864$ |
+
+### Ejemplo: evolución del estado de la GRU
+
+:::: {.columns}
+::: {.column width="65%"}
+![](img/09-redes-neuronales-recurrentes/gru-ejemplo){width=100%}
+:::
+::: {.column width="35%"}
+- $t = 1$: $z_t \approx 1$, el estado **se sustituye** por el candidato y guarda el $1$.
+- $t = 2, 3$: $z_t \approx 0$, el estado **se conserva**.
+- $t = 4$: $z_t \approx 1$ y $r_t \approx 0$: el candidato **olvida** el valor anterior y el estado pasa a guardar el $-1$.
+:::
+::::
 
 ## LSTM frente a GRU
 

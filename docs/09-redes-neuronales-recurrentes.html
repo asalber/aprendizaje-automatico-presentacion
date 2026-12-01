@@ -728,16 +728,8 @@ c_t = \underbrace{f_t \odot c_{t-1}}_{\text{lo que se conserva}} + \underbrace{i
 <p><span class="math display">\[
 f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tanh(2x_t), \qquad o_t = \sigma(2)
 \]</span></p>
-<table class="table-striped caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-</colgroup>
+<p>Valores de las puertas y del candidato en cada paso (<span class="math inline">\(o_t = \sigma(2) = 0.881\)</span> en todos):</p>
+<table class="caption-top">
 <thead>
 <tr class="header">
 <th><span class="math inline">\(t\)</span></th>
@@ -745,64 +737,88 @@ f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tan
 <th><span class="math inline">\(f_t\)</span></th>
 <th><span class="math inline">\(i_t\)</span></th>
 <th><span class="math inline">\(\tilde{c}_t\)</span></th>
-<th><span class="math inline">\(c_t = f_t c_{t-1} + i_t \tilde{c}_t\)</span></th>
-<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>0</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td><span class="math inline">\(0\)</span></td>
-<td><span class="math inline">\(0\)</span></td>
-</tr>
-<tr class="even">
 <td>1</td>
 <td><span class="math inline">\(1\)</span></td>
 <td><span class="math inline">\(1.000\)</span></td>
 <td><span class="math inline">\(0.881\)</span></td>
 <td><span class="math inline">\(0.964\)</span></td>
-<td><span class="math inline">\(0 + 0.881 \cdot 0.964 = 0.849\)</span></td>
-<td><span class="math inline">\(0.608\)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>2</td>
 <td><span class="math inline">\(0\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
-<td><span class="math inline">\(0.953 \cdot 0.849 = 0.809\)</span></td>
-<td><span class="math inline">\(0.589\)</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>3</td>
 <td><span class="math inline">\(0\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
-<td><span class="math inline">\(0.953 \cdot 0.809 = 0.770\)</span></td>
-<td><span class="math inline">\(0.570\)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>4</td>
 <td><span class="math inline">\(-1\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
 <td><span class="math inline">\(0.002\)</span></td>
 <td><span class="math inline">\(-0.964\)</span></td>
-<td><span class="math inline">\(0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034\)</span></td>
-<td><span class="math inline">\(0.030\)</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>5</td>
 <td><span class="math inline">\(0\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
-<td><span class="math inline">\(0.953 \cdot 0.034 = 0.033\)</span></td>
-<td><span class="math inline">\(0.029\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-actualización-de-la-celda-paso-a-paso" class="slide level3">
+<h3>Ejemplo: actualización de la celda paso a paso</h3>
+<p>Partiendo de <span class="math inline">\(c_0 = 0\)</span>:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t\)</span></th>
+<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(1.000 \cdot 0 + 0.881 \cdot 0.964 = 0.849\)</span></td>
+<td><span class="math inline">\(0.881 \cdot \tanh(0.849) = 0.608\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(0.953 \cdot 0.849 + 0.119 \cdot 0 = 0.809\)</span></td>
+<td><span class="math inline">\(0.881 \cdot \tanh(0.809) = 0.589\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(0.953 \cdot 0.809 + 0.119 \cdot 0 = 0.770\)</span></td>
+<td><span class="math inline">\(0.881 \cdot \tanh(0.770) = 0.570\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><span class="math inline">\(0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034\)</span></td>
+<td><span class="math inline">\(0.881 \cdot \tanh(0.034) = 0.030\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><span class="math inline">\(0.953 \cdot 0.034 + 0.119 \cdot 0 = 0.033\)</span></td>
+<td><span class="math inline">\(0.881 \cdot \tanh(0.033) = 0.029\)</span></td>
 </tr>
 </tbody>
 </table>
@@ -838,7 +854,157 @@ h_t &amp;= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t &amp;&amp; \text{esta
 <section id="esquema-de-la-celda-gru" class="slide level3">
 <h3>Esquema de la celda GRU</h3>
 
-<img data-src="img/09-redes-neuronales-recurrentes/neurona-gru.svg" style="width:80.0%" class="r-stretch"></section></section>
+<img data-src="img/09-redes-neuronales-recurrentes/neurona-gru.svg" style="width:80.0%" class="r-stretch"></section>
+<section id="qué-hace-cada-puerta-de-la-gru" class="slide level3">
+<h3>¿Qué hace cada puerta de la GRU?</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Puerta</th>
+<th>Pregunta que responde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Actualización <span class="math inline">\(z_t\)</span></td>
+<td>¿Cuánto del estado cambio por el candidato?</td>
+</tr>
+<tr class="even">
+<td>Reinicio <span class="math inline">\(r_t\)</span></td>
+<td>¿Cuánto del estado anterior uso para calcular el candidato?</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Actualización:</strong> <span class="math inline">\(h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t\)</span> es una <strong>media ponderada</strong> entre el estado anterior y el candidato.
+<ul>
+<li><span class="math inline">\(z_t \approx 0\)</span>: se <strong>conserva</strong> el estado, <span class="math inline">\(h_t \approx h_{t-1}\)</span>.</li>
+<li><span class="math inline">\(z_t \approx 1\)</span>: se <strong>sustituye</strong> por el candidato, <span class="math inline">\(h_t \approx \tilde{h}_t\)</span>.</li>
+</ul></li>
+<li><strong>Reinicio:</strong> con <span class="math inline">\(r_t \approx 0\)</span> el candidato <strong>ignora el pasado</strong> y depende solo de <span class="math inline">\(x_t\)</span>; con <span class="math inline">\(r_t \approx 1\)</span> se calcula como en una RNN simple.</li>
+</ul>
+</section>
+<section id="la-gru-frente-a-la-lstm" class="slide level3">
+<h3>La GRU frente a la LSTM</h3>
+<ul>
+<li>Una sola puerta <span class="math inline">\(z_t\)</span> hace el trabajo de las puertas de olvido y de entrada de la LSTM: <span class="math inline">\(1 - z_t\)</span> hace de <span class="math inline">\(f_t\)</span> y <span class="math inline">\(z_t\)</span> hace de <span class="math inline">\(i_t\)</span>. Lo que se escribe es lo que se olvida.</li>
+<li>No hay celda separada ni puerta de salida: el estado <span class="math inline">\(h_t\)</span> es a la vez la <strong>memoria</strong> y la <strong>salida</strong>.</li>
+<li>Dimensiones: <span class="math inline">\(z_t, r_t, \tilde{h}_t, h_t\)</span> son <span class="math inline">\(n \times 1\)</span> y los pesos <span class="math inline">\(W_z, W_r, W_h\)</span> son <span class="math inline">\(n \times (n + d)\)</span>.</li>
+<li>Como en la LSTM, <span class="math inline">\(\partial h_t / \partial h_{t-1}\)</span> contiene el término <span class="math inline">\(\operatorname{diag}(1 - z_t)\)</span>: si <span class="math inline">\(z_t \approx 0\)</span>, el gradiente <strong>no se desvanece</strong>.</li>
+</ul>
+</section>
+<section id="ejemplo-una-gru-con-una-sola-unidad" class="slide level3">
+<h3>Ejemplo: una GRU con una sola unidad</h3>
+<p>Una unidad que <strong>guarda</strong> un valor <span class="math inline">\(v_t\)</span> cuando llega una señal de escritura <span class="math inline">\(e_t = 1\)</span>, y lo mantiene mientras <span class="math inline">\(e_t = 0\)</span>. La entrada es <span class="math inline">\(x_t = (v_t, e_t)\)</span>:</p>
+<p><span class="math display">\[
+z_t = \sigma(6e_t - 3), \qquad r_t = \sigma(3 - 6e_t), \qquad \tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})
+\]</span></p>
+<p>Valores de las puertas en cada paso:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\((v_t, e_t)\)</span></th>
+<th><span class="math inline">\(z_t\)</span></th>
+<th><span class="math inline">\(r_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\((1, 1)\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\((0, 0)\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\((0, 0)\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><span class="math inline">\((-1, 1)\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><span class="math inline">\((0, 0)\)</span></td>
+<td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(0.953\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-actualización-del-estado-de-la-gru-paso-a-paso" class="slide level3">
+<h3>Ejemplo: actualización del estado de la GRU paso a paso</h3>
+<p>Partiendo de <span class="math inline">\(h_0 = 0\)</span>:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(\tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})\)</span></th>
+<th><span class="math inline">\(h_t = (1 - z_t)\, h_{t-1} + z_t\, \tilde{h}_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(\tanh(2 + 0.047 \cdot 0) = 0.964\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0 + 0.953 \cdot 0.964 = 0.918\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(\tanh(0 + 0.953 \cdot 0.918) = 0.704\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.918 + 0.047 \cdot 0.704 = 0.908\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(\tanh(0 + 0.953 \cdot 0.908) = 0.699\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.908 + 0.047 \cdot 0.699 = 0.898\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><span class="math inline">\(\tanh(-2 + 0.047 \cdot 0.898) = -0.961\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0.898 - 0.953 \cdot 0.961 = -0.873\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><span class="math inline">\(\tanh(0 - 0.953 \cdot 0.873) = -0.681\)</span></td>
+<td><span class="math inline">\(-0.953 \cdot 0.873 - 0.047 \cdot 0.681 = -0.864\)</span></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-evolución-del-estado-de-la-gru" class="slide level3">
+<h3>Ejemplo: evolución del estado de la GRU</h3>
+<div class="columns">
+<div class="column" style="width:65%;">
+<p><img data-src="img/09-redes-neuronales-recurrentes/gru-ejemplo.svg" style="width:100.0%"></p>
+</div><div class="column" style="width:35%;">
+<ul>
+<li><span class="math inline">\(t = 1\)</span>: <span class="math inline">\(z_t \approx 1\)</span>, el estado <strong>se sustituye</strong> por el candidato y guarda el <span class="math inline">\(1\)</span>.</li>
+<li><span class="math inline">\(t = 2, 3\)</span>: <span class="math inline">\(z_t \approx 0\)</span>, el estado <strong>se conserva</strong>.</li>
+<li><span class="math inline">\(t = 4\)</span>: <span class="math inline">\(z_t \approx 1\)</span> y <span class="math inline">\(r_t \approx 0\)</span>: el candidato <strong>olvida</strong> el valor anterior y el estado pasa a guardar el <span class="math inline">\(-1\)</span>.</li>
+</ul>
+</div></div>
+</section></section>
 <section id="lstm-frente-a-gru" class="title-slide slide level2 center">
 <h2>LSTM frente a GRU</h2>
 <table class="caption-top">
