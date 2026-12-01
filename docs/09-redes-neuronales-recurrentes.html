@@ -728,8 +728,17 @@ c_t = \underbrace{f_t \odot c_{t-1}}_{\text{lo que se conserva}} + \underbrace{i
 <p><span class="math display">\[
 f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tanh(2x_t), \qquad o_t = \sigma(2)
 \]</span></p>
-<p>Valores de las puertas y del candidato en cada paso (<span class="math inline">\(o_t = \sigma(2) = 0.881\)</span> en todos):</p>
-<table class="caption-top">
+<p>Pasos 0 a 2 (<span class="math inline">\(o_t = \sigma(2) = 0.881\)</span> en todos):</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
 <th><span class="math inline">\(t\)</span></th>
@@ -737,29 +746,74 @@ f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tan
 <th><span class="math inline">\(f_t\)</span></th>
 <th><span class="math inline">\(i_t\)</span></th>
 <th><span class="math inline">\(\tilde{c}_t\)</span></th>
+<th><span class="math inline">\(c_t = f_t c_{t-1} + i_t \tilde{c}_t\)</span></th>
+<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
 <td>1</td>
 <td><span class="math inline">\(1\)</span></td>
 <td><span class="math inline">\(1.000\)</span></td>
 <td><span class="math inline">\(0.881\)</span></td>
 <td><span class="math inline">\(0.964\)</span></td>
+<td><span class="math inline">\(0 + 0.881 \cdot 0.964 = 0.849\)</span></td>
+<td><span class="math inline">\(0.608\)</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2</td>
 <td><span class="math inline">\(0\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.849 = 0.809\)</span></td>
+<td><span class="math inline">\(0.589\)</span></td>
 </tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-una-lstm-con-una-sola-unidad-continuación" class="slide level3">
+<h3>Ejemplo: una LSTM con una sola unidad (continuación)</h3>
+<p>Pasos 3 a 5: el <span class="math inline">\(-1\)</span> de <span class="math inline">\(t = 4\)</span> cierra la puerta de olvido.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(x_t\)</span></th>
+<th><span class="math inline">\(f_t\)</span></th>
+<th><span class="math inline">\(i_t\)</span></th>
+<th><span class="math inline">\(\tilde{c}_t\)</span></th>
+<th><span class="math inline">\(c_t = f_t c_{t-1} + i_t \tilde{c}_t\)</span></th>
+<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
+</tr>
+</thead>
+<tbody>
 <tr class="odd">
 <td>3</td>
 <td><span class="math inline">\(0\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.809 = 0.770\)</span></td>
+<td><span class="math inline">\(0.570\)</span></td>
 </tr>
 <tr class="even">
 <td>4</td>
@@ -767,6 +821,8 @@ f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tan
 <td><span class="math inline">\(0.047\)</span></td>
 <td><span class="math inline">\(0.002\)</span></td>
 <td><span class="math inline">\(-0.964\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034\)</span></td>
+<td><span class="math inline">\(0.030\)</span></td>
 </tr>
 <tr class="odd">
 <td>5</td>
@@ -774,51 +830,8 @@ f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tan
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.119\)</span></td>
 <td><span class="math inline">\(0\)</span></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="ejemplo-actualización-de-la-celda-paso-a-paso" class="slide level3">
-<h3>Ejemplo: actualización de la celda paso a paso</h3>
-<p>Partiendo de <span class="math inline">\(c_0 = 0\)</span>:</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th><span class="math inline">\(t\)</span></th>
-<th><span class="math inline">\(c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t\)</span></th>
-<th><span class="math inline">\(h_t = o_t \tanh(c_t)\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td><span class="math inline">\(1.000 \cdot 0 + 0.881 \cdot 0.964 = 0.849\)</span></td>
-<td><span class="math inline">\(0.881 \cdot \tanh(0.849) = 0.608\)</span></td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td><span class="math inline">\(0.953 \cdot 0.849 + 0.119 \cdot 0 = 0.809\)</span></td>
-<td><span class="math inline">\(0.881 \cdot \tanh(0.809) = 0.589\)</span></td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td><span class="math inline">\(0.953 \cdot 0.809 + 0.119 \cdot 0 = 0.770\)</span></td>
-<td><span class="math inline">\(0.881 \cdot \tanh(0.770) = 0.570\)</span></td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td><span class="math inline">\(0.047 \cdot 0.770 - 0.002 \cdot 0.964 = 0.034\)</span></td>
-<td><span class="math inline">\(0.881 \cdot \tanh(0.034) = 0.030\)</span></td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td><span class="math inline">\(0.953 \cdot 0.034 + 0.119 \cdot 0 = 0.033\)</span></td>
-<td><span class="math inline">\(0.881 \cdot \tanh(0.033) = 0.029\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.034 = 0.033\)</span></td>
+<td><span class="math inline">\(0.029\)</span></td>
 </tr>
 </tbody>
 </table>
@@ -903,90 +916,99 @@ h_t &amp;= (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t &amp;&amp; \text{esta
 <p><span class="math display">\[
 z_t = \sigma(6e_t - 3), \qquad r_t = \sigma(3 - 6e_t), \qquad \tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})
 \]</span></p>
-<p>Valores de las puertas en cada paso:</p>
-<table class="caption-top">
+<p>Pasos 0 a 2:</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
 <thead>
 <tr class="header">
 <th><span class="math inline">\(t\)</span></th>
 <th><span class="math inline">\((v_t, e_t)\)</span></th>
 <th><span class="math inline">\(z_t\)</span></th>
 <th><span class="math inline">\(r_t\)</span></th>
+<th><span class="math inline">\(\tilde{h}_t\)</span></th>
+<th><span class="math inline">\(h_t = (1 - z_t)\, h_{t-1} + z_t\, \tilde{h}_t\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
 <td>1</td>
 <td><span class="math inline">\((1, 1)\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(\tanh(2 + 0) = 0.964\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0 + 0.953 \cdot 0.964 = 0.918\)</span></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>2</td>
 <td><span class="math inline">\((0, 0)\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(\tanh(0.875) = 0.704\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.918 + 0.047 \cdot 0.704 = 0.908\)</span></td>
 </tr>
+</tbody>
+</table>
+</section>
+<section id="ejemplo-una-gru-con-una-sola-unidad-continuación" class="slide level3">
+<h3>Ejemplo: una GRU con una sola unidad (continuación)</h3>
+<p>Pasos 3 a 5: en <span class="math inline">\(t = 4\)</span> llega una nueva escritura con <span class="math inline">\(v_t = -1\)</span>.</p>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\((v_t, e_t)\)</span></th>
+<th><span class="math inline">\(z_t\)</span></th>
+<th><span class="math inline">\(r_t\)</span></th>
+<th><span class="math inline">\(\tilde{h}_t\)</span></th>
+<th><span class="math inline">\(h_t = (1 - z_t)\, h_{t-1} + z_t\, \tilde{h}_t\)</span></th>
+</tr>
+</thead>
+<tbody>
 <tr class="odd">
 <td>3</td>
 <td><span class="math inline">\((0, 0)\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
+<td><span class="math inline">\(\tanh(0.865) = 0.699\)</span></td>
+<td><span class="math inline">\(0.953 \cdot 0.908 + 0.047 \cdot 0.699 = 0.898\)</span></td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td><span class="math inline">\((-1, 1)\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
+<td><span class="math inline">\(\tanh(-1.957) = -0.961\)</span></td>
+<td><span class="math inline">\(0.047 \cdot 0.898 - 0.953 \cdot 0.961 = -0.873\)</span></td>
 </tr>
 <tr class="odd">
 <td>5</td>
 <td><span class="math inline">\((0, 0)\)</span></td>
 <td><span class="math inline">\(0.047\)</span></td>
 <td><span class="math inline">\(0.953\)</span></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="ejemplo-actualización-del-estado-de-la-gru-paso-a-paso" class="slide level3">
-<h3>Ejemplo: actualización del estado de la GRU paso a paso</h3>
-<p>Partiendo de <span class="math inline">\(h_0 = 0\)</span>:</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th><span class="math inline">\(t\)</span></th>
-<th><span class="math inline">\(\tilde{h}_t = \tanh(2v_t + r_t\, h_{t-1})\)</span></th>
-<th><span class="math inline">\(h_t = (1 - z_t)\, h_{t-1} + z_t\, \tilde{h}_t\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td><span class="math inline">\(\tanh(2 + 0.047 \cdot 0) = 0.964\)</span></td>
-<td><span class="math inline">\(0.047 \cdot 0 + 0.953 \cdot 0.964 = 0.918\)</span></td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td><span class="math inline">\(\tanh(0 + 0.953 \cdot 0.918) = 0.704\)</span></td>
-<td><span class="math inline">\(0.953 \cdot 0.918 + 0.047 \cdot 0.704 = 0.908\)</span></td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td><span class="math inline">\(\tanh(0 + 0.953 \cdot 0.908) = 0.699\)</span></td>
-<td><span class="math inline">\(0.953 \cdot 0.908 + 0.047 \cdot 0.699 = 0.898\)</span></td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td><span class="math inline">\(\tanh(-2 + 0.047 \cdot 0.898) = -0.961\)</span></td>
-<td><span class="math inline">\(0.047 \cdot 0.898 - 0.953 \cdot 0.961 = -0.873\)</span></td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td><span class="math inline">\(\tanh(0 - 0.953 \cdot 0.873) = -0.681\)</span></td>
+<td><span class="math inline">\(\tanh(-0.831) = -0.681\)</span></td>
 <td><span class="math inline">\(-0.953 \cdot 0.873 - 0.047 \cdot 0.681 = -0.864\)</span></td>
 </tr>
 </tbody>
