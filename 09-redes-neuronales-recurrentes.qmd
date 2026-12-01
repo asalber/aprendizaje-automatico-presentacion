@@ -118,6 +118,26 @@ $$
 
 ![](img/09-redes-neuronales-recurrentes/neurona-recurrente){width=95%}
 
+### Dimensiones de las matrices de pesos
+
+Con $d$ variables de entrada, $n$ unidades ocultas y $m$ salidas, y vectores columna $x_t \in \mathbb{R}^d$, $h_t \in \mathbb{R}^n$, $\hat{y}_t \in \mathbb{R}^m$:
+
+![](img/09-redes-neuronales-recurrentes/dimensiones-pesos){width=85%}
+
+### Número de parámetros
+
+| Parámetro | Dimensión | Conecta |
+|---|---|---|
+| $W_{xh}$ | $n \times d$ | la entrada $x_t$ con el estado $h_t$ |
+| $W_{hh}$ | $n \times n$ | el estado anterior $h_{t-1}$ con el estado $h_t$ |
+| $b_h$ | $n \times 1$ | sesgo del estado |
+| $W_{hy}$ | $m \times n$ | el estado $h_t$ con la salida $\hat{y}_t$ |
+| $b_y$ | $m \times 1$ | sesgo de la salida |
+
+- $W_{hh}$ es siempre **cuadrada**, pero en general **no es simétrica**: $w_{ij}$ es el peso de la unidad $j$ en el paso $t-1$ sobre la unidad $i$ en el paso $t$.
+- Número total de parámetros: $n(d + n + 1) + m(n + 1)$, **independiente de la longitud** $T$ de la secuencia.
+- Ejemplo: con $d = 5$, $n = 32$ y $m = 1$ hay $32 \cdot 38 + 33 = 1\,249$ parámetros.
+
 ### Desenrollado en el tiempo
 
 ![](img/09-redes-neuronales-recurrentes/rnn-desenrollada){width=90%}

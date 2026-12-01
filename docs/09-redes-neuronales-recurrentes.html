@@ -264,6 +264,60 @@ h_t = f\left(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\right),
 <h3>Esquema de la neurona recurrente</h3>
 
 <img data-src="img/09-redes-neuronales-recurrentes/neurona-recurrente.svg" style="width:95.0%" class="r-stretch"></section>
+<section id="dimensiones-de-las-matrices-de-pesos" class="slide level3">
+<h3>Dimensiones de las matrices de pesos</h3>
+<p>Con <span class="math inline">\(d\)</span> variables de entrada, <span class="math inline">\(n\)</span> unidades ocultas y <span class="math inline">\(m\)</span> salidas, y vectores columna <span class="math inline">\(x_t \in \mathbb{R}^d\)</span>, <span class="math inline">\(h_t \in \mathbb{R}^n\)</span>, <span class="math inline">\(\hat{y}_t \in \mathbb{R}^m\)</span>:</p>
+
+<img data-src="img/09-redes-neuronales-recurrentes/dimensiones-pesos.svg" style="width:85.0%" class="r-stretch"></section>
+<section id="número-de-parámetros" class="slide level3">
+<h3>Número de parámetros</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Dimensión</th>
+<th>Conecta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(W_{xh}\)</span></td>
+<td><span class="math inline">\(n \times d\)</span></td>
+<td>la entrada <span class="math inline">\(x_t\)</span> con el estado <span class="math inline">\(h_t\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(W_{hh}\)</span></td>
+<td><span class="math inline">\(n \times n\)</span></td>
+<td>el estado anterior <span class="math inline">\(h_{t-1}\)</span> con el estado <span class="math inline">\(h_t\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b_h\)</span></td>
+<td><span class="math inline">\(n \times 1\)</span></td>
+<td>sesgo del estado</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(W_{hy}\)</span></td>
+<td><span class="math inline">\(m \times n\)</span></td>
+<td>el estado <span class="math inline">\(h_t\)</span> con la salida <span class="math inline">\(\hat{y}_t\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b_y\)</span></td>
+<td><span class="math inline">\(m \times 1\)</span></td>
+<td>sesgo de la salida</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="math inline">\(W_{hh}\)</span> es siempre <strong>cuadrada</strong>, pero en general <strong>no es simétrica</strong>: <span class="math inline">\(w_{ij}\)</span> es el peso de la unidad <span class="math inline">\(j\)</span> en el paso <span class="math inline">\(t-1\)</span> sobre la unidad <span class="math inline">\(i\)</span> en el paso <span class="math inline">\(t\)</span>.</li>
+<li>Número total de parámetros: <span class="math inline">\(n(d + n + 1) + m(n + 1)\)</span>, <strong>independiente de la longitud</strong> <span class="math inline">\(T\)</span> de la secuencia.</li>
+<li>Ejemplo: con <span class="math inline">\(d = 5\)</span>, <span class="math inline">\(n = 32\)</span> y <span class="math inline">\(m = 1\)</span> hay <span class="math inline">\(32 \cdot 38 + 33 = 1\,249\)</span> parámetros.</li>
+</ul>
+</section>
 <section id="desenrollado-en-el-tiempo" class="slide level3">
 <h3>Desenrollado en el tiempo</h3>
 
