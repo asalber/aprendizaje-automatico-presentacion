@@ -468,7 +468,7 @@ $$
 
 ![](img/08-redes-neuronales-feed-forward/red-xor-retro){.nostretch width=55%}
 
-Una vez conocidos todos los $\delta$, cada peso se actualiza con el $\delta$ de la neurona a la que llega y la salida de la neurona de la que sale:
+Una vez conocidos todos los $\delta$: $\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}$. En la red 2–2–1:
 
 $$
 w^{(2)}_{1j} \leftarrow w^{(2)}_{1j} - \eta\, \delta^{(2)}\, h_j,

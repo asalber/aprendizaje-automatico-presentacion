@@ -1120,7 +1120,7 @@ w \leftarrow w - \eta \, \frac{\partial \mathcal{L}}{\partial w}
 <section id="el-algoritmo-de-retropropagación" class="title-slide slide level2 center">
 <h2>El algoritmo de retropropagación</h2>
 <p><img data-src="img/08-redes-neuronales-feed-forward/red-xor-retro.svg" class="" style="width:55.0%"></p>
-<p>Una vez conocidos todos los <span class="math inline">\(\delta\)</span>, cada peso se actualiza con el <span class="math inline">\(\delta\)</span> de la neurona a la que llega y la salida de la neurona de la que sale:</p>
+<p>Una vez conocidos todos los <span class="math inline">\(\delta\)</span>: <span class="math inline">\(\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}\)</span>. En la red 2–2–1:</p>
 <p><span class="math display">\[
 w^{(2)}_{1j} \leftarrow w^{(2)}_{1j} - \eta\, \delta^{(2)}\, h_j,
 \qquad
