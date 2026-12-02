@@ -1,0 +1,31 @@
+% Red 2-2-1 del ejemplo numérico del XOR con los pesos iniciales y los valores del paso hacia delante para x=(1,1)
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[weight/.style={font=\normalsize, midway, above, sloped}]
+  \tikzset{val/.style={font=\normalsize\bfseries, blue!60!black}}
+  \node[input neuron] (I-1) at (0,1.5) {$x_1$};
+  \node[input neuron] (I-2) at (0,-1.5) {$x_2$};
+  \node[bias neuron] (B-I) at (0,3.2) {1};
+  \node[hidden neuron] (H-1) at (3,1.5) {$h_1$};
+  \node[hidden neuron] (H-2) at (3,-1.5) {$h_2$};
+  \node[bias neuron] (B-H) at (3,3.2) {1};
+  \node[output neuron] (O) at (6,0) {$\hat{y}$};
+  \draw[conn] (I-1) -- (H-1) node[pos=0.6, above, font=\normalsize] {$0.2$};
+  \draw[conn] (I-2) -- (H-2) node[pos=0.6, below, font=\normalsize] {$0.1$};
+  \draw[conn] (I-1) -- (H-2) node[pos=0.22, above, sloped, font=\normalsize] {$-0.3$};
+  \draw[conn] (I-2) -- (H-1) node[pos=0.22, below, sloped, font=\normalsize] {$0.4$};
+  \draw[conn] (B-I) -- (H-1) node[pos=0.5, above, sloped, font=\normalsize] {$-0.4$};
+  \draw[conn] (B-I) -- (H-2) node[pos=0.72, above, sloped, font=\normalsize] {$0.2$};
+  \draw[conn] (H-1) -- (O) node[weight] {$0.3$};
+  \draw[conn] (H-2) -- (O) node[weight] {$-0.2$};
+  \draw[conn] (B-H) -- (O) node[weight] {$0.1$};
+  % valores del paso hacia delante para x = (1,1)
+  \node[val, left=2mm of I-1] {$1$};
+  \node[val, left=2mm of I-2] {$1$};
+  \node[val, below=1mm of H-1, xshift=6mm] {$0.5498$};
+  \node[val, below=1mm of H-2, xshift=6mm] {$0.5$};
+  \node[val, below=2mm of O] {$0.5411$};
+  \draw[conn] (O) -- ++(1.2,0) node[right] {$y = 0$};
+\end{tikzpicture}
+\end{document}

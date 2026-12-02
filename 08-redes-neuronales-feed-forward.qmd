@@ -493,6 +493,12 @@ $$
 Tomamos el ejemplo $\mathbf{x} = (1, 1)$, $y = 0$.
 :::
 
+:::{.columns}
+:::{.column width="48%"}
+![](img/08-redes-neuronales-feed-forward/red-xor-ejemplo){width=100%}
+:::
+:::{.column width="52%"}
+::::{style="font-size:0.75em"}
 | Cálculo | Valor |
 |---|---|
 | $z^{(1)}_1 = 0.2 \cdot 1 + 0.4 \cdot 1 - 0.4$ | $0.2$ |
@@ -501,6 +507,9 @@ Tomamos el ejemplo $\mathbf{x} = (1, 1)$, $y = 0$.
 | $z^{(2)} = 0.3 \cdot 0.5498 - 0.2 \cdot 0.5 + 0.1$ | $0.1649$ |
 | $\hat{y} = \sigma(0.1649)$ | $0.5411$ |
 | $\mathcal{L} = \tfrac12 (0 - 0.5411)^2$ | $0.1464$ |
+::::
+:::
+:::
 
 ### Ejemplo numérico: paso hacia atrás
 
