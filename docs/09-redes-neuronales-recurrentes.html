@@ -380,7 +380,6 @@ h_t = f\left(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\right),
 </tbody>
 </table>
 </div>
-<p>En la práctica usaremos <strong>muchos a uno</strong>.</p>
 </section>
 
 <section id="función-de-pérdida" class="title-slide slide level2 center">
@@ -598,6 +597,7 @@ h_t^{(l)} = f\left(W^{(l)}_{xh}\, h_t^{(l-1)} + W^{(l)}_{hh}\, h_{t-1}^{(l)} + b
 <section>
 <section id="la-idea-de-la-lstm" class="title-slide slide level2 center">
 <h2>La idea de la LSTM</h2>
+<p>La <strong>LSTM</strong> (<em>Long Short-Term Memory</em>) se conoce en español como <strong>red de memoria a corto y largo plazo</strong>: su estado guarda información a corto plazo, pero puede conservarla durante muchos pasos.</p>
 <ul>
 <li>Añade una <strong>celda de memoria</strong> <span class="math inline">\(c_t\)</span> que recorre la secuencia como una “cinta transportadora”.</li>
 <li>La celda se actualiza <strong>sumando</strong>, no multiplicando: crea un camino aditivo por el que el gradiente fluye sin desvanecerse.</li>
@@ -856,6 +856,7 @@ f_t = \sigma(6x_t + 3), \qquad i_t = \sigma(4x_t - 2), \qquad \tilde{c}_t = \tan
 <section>
 <section id="la-gru-gated-recurrent-unit" class="title-slide slide level2 center">
 <h2>La GRU (<em>Gated Recurrent Unit</em>)</h2>
+<p>En español, <strong>unidad recurrente con compuertas</strong>.</p>
 <p>Simplifica la LSTM: <strong>dos puertas</strong> y sin celda de memoria separada.</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -1102,7 +1103,7 @@ z_t = \sigma(6e_t - 3), \qquad r_t = \sigma(3 - 6e_t), \qquad \tilde{h}_t = \tan
 <section id="section-3" class="title-slide slide level2 myblue center" data-background-color="">
 <h2></h2>
 <div class="main-title">
-<p>Las RNN en la práctica</p>
+<p>Uso de las RNN</p>
 </div>
 </section>
 
@@ -1182,11 +1183,6 @@ Walk-forward:       [=== entrenamiento ===][test]
 <p><strong>Hacia dónde ha ido el campo:</strong> redes convolucionales temporales (TCN) y Transformers. Las RNN siguen siendo una base sólida y fácil de entender.</p>
 <p><span class="mygray" style="font-size:0.7em">Chollet, <em>Deep Learning with Python</em>, cap. de series temporales · Sezer, Gudelek y Ozbayoglu (2020)</span></p>
 </div>
-</section>
-
-<section id="práctica" class="title-slide slide level2 center">
-<h2>Práctica</h2>
-<p>La práctica de este tema, <strong>predecir la volatilidad del S&amp;P 500</strong> con LSTM y GRU, está en una <a href="09-redes-neuronales-recurrentes-practica.html">presentación aparte</a>.</p>
 </section>
 
 <section>

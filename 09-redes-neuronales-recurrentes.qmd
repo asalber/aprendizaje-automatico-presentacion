@@ -166,8 +166,6 @@ Una RNN desenrollada es una red profunda de $T$ capas **con pesos compartidos**.
 | Muchos a muchos con desfase | secuencia → secuencia (otra longitud) | Traducción, predecir los próximos 5 días (codificador-decodificador) |
 :::
 
-En la práctica usaremos **muchos a uno**.
-
 ## Función de pérdida
 
 Para secuencias etiquetadas en cada paso se suman las pérdidas de todos los pasos:
@@ -348,6 +346,8 @@ LSTM y GRU
 
 ## La idea de la LSTM
 
+La **LSTM** (*Long Short-Term Memory*) se conoce en español como **red de memoria a corto y largo plazo**: su estado guarda información a corto plazo, pero puede conservarla durante muchos pasos.
+
 - Añade una **celda de memoria** $c_t$ que recorre la secuencia como una "cinta transportadora".
 - La celda se actualiza **sumando**, no multiplicando: crea un camino aditivo por el que el gradiente fluye sin desvanecerse.
 - Tres **puertas** (valores entre 0 y 1) deciden qué se olvida, qué se escribe y qué se lee.
@@ -466,6 +466,8 @@ Pasos 3 a 5: el $-1$ de $t = 4$ cierra la puerta de olvido.
 
 ## La GRU (*Gated Recurrent Unit*)
 
+En español, **unidad recurrente con compuertas**.
+
 Simplifica la LSTM: **dos puertas** y sin celda de memoria separada.
 
 $$
@@ -572,7 +574,7 @@ Algunas implementaciones de la GRU usan dos sesgos por puerta: 3·32·(32+5+2) =
 ## {background-color= .myblue}
 
 :::{.main-title}
-Las RNN en la práctica
+Uso de las RNN
 :::
 
 ## Arquitecturas
@@ -640,10 +642,6 @@ Una red solo es útil si mejora a modelos sencillos:
 **Hacia dónde ha ido el campo:** redes convolucionales temporales (TCN) y Transformers. Las RNN siguen siendo una base sólida y fácil de entender.
 
 [Chollet, *Deep Learning with Python*, cap. de series temporales · Sezer, Gudelek y Ozbayoglu (2020)]{.mygray style="font-size:0.7em"}
-
-## Práctica
-
-La práctica de este tema, **predecir la volatilidad del S&P 500** con LSTM y GRU, está en una [presentación aparte](09-redes-neuronales-recurrentes-practica.html).
 
 ## Bibliografía (I) {.smaller}
 
