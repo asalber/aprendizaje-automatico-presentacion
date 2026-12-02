@@ -253,6 +253,41 @@ $$
 - Penaliza mucho las predicciones **seguras y equivocadas** ($\hat{y} \to 0$ cuando $y = 1$).
 - Con la activación de salida adecuada el gradiente es muy sencillo: $\dfrac{\partial \mathcal{L}}{\partial z} = \hat{y} - y$.
 
+### Índice de Gini
+
+:::{#def-indice-gini}
+## Índice de Gini
+Para una distribución de probabilidad $p = (p_1, \dots, p_K)$ sobre $K$ clases, el _índice de Gini_ (o impureza de Gini) es
+$$
+G(p) = \sum_{k=1}^{K} p_k (1 - p_k) = 1 - \sum_{k=1}^{K} p_k^2
+$$
+:::
+
+- Es la probabilidad de que dos elementos elegidos al azar sean de **clases distintas**.
+- Vale $0$ si toda la probabilidad está en una clase y es máximo, $1 - 1/K$, con la distribución uniforme.
+- Ejemplo: con $p = (0.7, 0.2, 0.1)$, $G = 1 - (0.49 + 0.04 + 0.01) = 0.46$, y la entropía es $H = -\sum_k p_k \ln p_k = 0.80$.
+- Es el criterio habitual para elegir las divisiones en los **árboles de decisión** (CART).
+
+### Gini frente a entropía
+
+![](img/08-redes-neuronales-feed-forward/gini-entropia){width=85%}
+
+Las dos medidas valen $0$ en las distribuciones puras y son máximas en la uniforme. El índice de Gini es más barato de calcular porque no usa logaritmos.
+
+### El índice de Gini como función de coste
+
+El coste asociado al índice de Gini es el **coste cuadrático** o de **Brier**:
+
+$$
+\mathcal{L} = \sum_{k=1}^{K} (\hat{y}_k - y_k)^2
+$$
+
+- Si las etiquetas siguen la distribución $p$, el coste esperado es mínimo cuando $\hat{y} = p$, y ese mínimo es $G(p)$. Ocurre lo mismo con la entropía cruzada, cuyo mínimo es la entropía $H(p)$.
+- Está **acotado** (vale como mucho $2$): penaliza menos las predicciones seguras y equivocadas, por lo que es más robusto a etiquetas erróneas.
+- Con salida softmax su gradiente se anula cuando la salida se satura, así que la red **aprende más despacio**. Por eso en redes neuronales se prefiere la entropía cruzada.
+
+[Breiman et al. (1984), *Classification and Regression Trees* · Gneiting y Raftery (2007)]{.mygray style="font-size:0.7em"}
+
 ## Salida y coste según el problema
 
 | Problema | Neuronas de salida | Activación de salida | Coste |
@@ -831,6 +866,8 @@ Una red neuronal tiene **millones de parámetros** y **un solo coste**: el modo 
 - Nielsen, M. (2015). [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com). Determination Press.
 - Goodfellow, I., Bengio, Y. y Courville, A. (2016). [Deep Learning](https://www.deeplearningbook.org), caps. 6, 7 y 8. MIT Press.
 - McCulloch, W. S. y Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity. *Bull. Math. Biophysics*, 5, 115–133.
+- Breiman, L., Friedman, J. H., Olshen, R. A. y Stone, C. J. (1984). *Classification and Regression Trees*. Wadsworth.
+- Gneiting, T. y Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association*, 102(477), 359–378.
 - Rosenblatt, F. (1958). The perceptron: a probabilistic model for information storage and organization in the brain. *Psychological Review*, 65(6), 386–408.
 - Rumelhart, D. E., Hinton, G. E. y Williams, R. J. (1986). Learning representations by back-propagating errors. *Nature*, 323, 533–536.
 - Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. *Math. Control Signals Systems*, 2, 303–314.
