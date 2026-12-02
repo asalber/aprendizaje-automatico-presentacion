@@ -261,6 +261,35 @@ donde $\partial^{+} h_k / \partial W_{hh}$ es la derivada inmediata, tomando $h_
 - El término $\dfrac{\partial h_t}{\partial h_k}$ mide cuánto influye el estado del paso $k$ en el del paso $t$.
 - Es un **producto de $t - k$ jacobianos**: de ahí vienen los problemas de los gradientes.
 
+### La derivada inmediata
+
+El peso $W_{hh}$ aparece en $h_k = \tanh(W_{xh}\, x_k + W_{hh}\, h_{k-1} + b_h)$ de **dos formas**:
+
+- **Explícitamente**, multiplicando a $h_{k-1}$.
+- **Implícitamente**, dentro de $h_{k-1}$, que también se calculó con $W_{hh}$ (y lo mismo $h_{k-2}, h_{k-3}, \dots$).
+
+La **derivada inmediata** $\partial^{+} h_k / \partial W_{hh}$ solo tiene en cuenta la aparición explícita: es la derivada **congelando** $h_{k-1}$ como si fuera una constante. Para una neurona:
+
+$$
+\frac{\partial^{+} h_k}{\partial W_{hh}} = \left(1 - h_k^2\right) h_{k-1}
+\qquad \left(\text{en general, } \operatorname{diag}(1 - h_k^2) \text{ por } h_{k-1}^{\top}\right)
+$$
+
+Es la misma derivada que en una red densa ("derivada de la activación × entrada de la conexión"), donde la entrada de la conexión es $h_{k-1}$.
+
+### De la derivada inmediata a la total
+
+La derivada **total** de $h_t$ añade el efecto de $W_{hh}$ a través de $h_{t-1}$. Al desarrollarla hacia atrás aparece una derivada inmediata por cada paso:
+
+$$
+\frac{d h_t}{d W_{hh}} = \frac{\partial^{+} h_t}{\partial W_{hh}} + \frac{\partial h_t}{\partial h_{t-1}}\, \frac{d h_{t-1}}{d W_{hh}} = \sum_{k=1}^{t} \frac{\partial h_t}{\partial h_k}\, \frac{\partial^{+} h_k}{\partial W_{hh}}
+$$
+
+- Cada sumando es **el efecto de $W_{hh}$ en el paso $k$**, transportado hasta el paso $t$ por el producto de jacobianos $\partial h_t / \partial h_k$.
+- Si ese producto se desvanece, los pasos lejanos apenas contribuyen al gradiente; si explota, dominan.
+- La **BPTT truncada** se queda solo con los $K$ últimos sumandos.
+- En el algoritmo BPTT, el término $\delta_k\, h_{k-1}^{\top}$ es justamente la derivada inmediata del paso $k$ multiplicada por el error que llega a ese paso.
+
 ### BPTT truncada
 
 ![](img/09-redes-neuronales-recurrentes/bptt-truncada){width=85%}

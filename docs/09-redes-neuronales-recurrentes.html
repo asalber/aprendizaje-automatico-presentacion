@@ -475,6 +475,33 @@ a_t = W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h, \qquad h_t = \tanh(a_t), \qquad \ha
 <li>Es un <strong>producto de <span class="math inline">\(t - k\)</span> jacobianos</strong>: de ahí vienen los problemas de los gradientes.</li>
 </ul>
 </section>
+<section id="la-derivada-inmediata" class="slide level3">
+<h3>La derivada inmediata</h3>
+<p>El peso <span class="math inline">\(W_{hh}\)</span> aparece en <span class="math inline">\(h_k = \tanh(W_{xh}\, x_k + W_{hh}\, h_{k-1} + b_h)\)</span> de <strong>dos formas</strong>:</p>
+<ul>
+<li><strong>Explícitamente</strong>, multiplicando a <span class="math inline">\(h_{k-1}\)</span>.</li>
+<li><strong>Implícitamente</strong>, dentro de <span class="math inline">\(h_{k-1}\)</span>, que también se calculó con <span class="math inline">\(W_{hh}\)</span> (y lo mismo <span class="math inline">\(h_{k-2}, h_{k-3}, \dots\)</span>).</li>
+</ul>
+<p>La <strong>derivada inmediata</strong> <span class="math inline">\(\partial^{+} h_k / \partial W_{hh}\)</span> solo tiene en cuenta la aparición explícita: es la derivada <strong>congelando</strong> <span class="math inline">\(h_{k-1}\)</span> como si fuera una constante. Para una neurona:</p>
+<p><span class="math display">\[
+\frac{\partial^{+} h_k}{\partial W_{hh}} = \left(1 - h_k^2\right) h_{k-1}
+\qquad \left(\text{en general, } \operatorname{diag}(1 - h_k^2) \text{ por } h_{k-1}^{\top}\right)
+\]</span></p>
+<p>Es la misma derivada que en una red densa (“derivada de la activación × entrada de la conexión”), donde la entrada de la conexión es <span class="math inline">\(h_{k-1}\)</span>.</p>
+</section>
+<section id="de-la-derivada-inmediata-a-la-total" class="slide level3">
+<h3>De la derivada inmediata a la total</h3>
+<p>La derivada <strong>total</strong> de <span class="math inline">\(h_t\)</span> añade el efecto de <span class="math inline">\(W_{hh}\)</span> a través de <span class="math inline">\(h_{t-1}\)</span>. Al desarrollarla hacia atrás aparece una derivada inmediata por cada paso:</p>
+<p><span class="math display">\[
+\frac{d h_t}{d W_{hh}} = \frac{\partial^{+} h_t}{\partial W_{hh}} + \frac{\partial h_t}{\partial h_{t-1}}\, \frac{d h_{t-1}}{d W_{hh}} = \sum_{k=1}^{t} \frac{\partial h_t}{\partial h_k}\, \frac{\partial^{+} h_k}{\partial W_{hh}}
+\]</span></p>
+<ul>
+<li>Cada sumando es <strong>el efecto de <span class="math inline">\(W_{hh}\)</span> en el paso <span class="math inline">\(k\)</span></strong>, transportado hasta el paso <span class="math inline">\(t\)</span> por el producto de jacobianos <span class="math inline">\(\partial h_t / \partial h_k\)</span>.</li>
+<li>Si ese producto se desvanece, los pasos lejanos apenas contribuyen al gradiente; si explota, dominan.</li>
+<li>La <strong>BPTT truncada</strong> se queda solo con los <span class="math inline">\(K\)</span> últimos sumandos.</li>
+<li>En el algoritmo BPTT, el término <span class="math inline">\(\delta_k\, h_{k-1}^{\top}\)</span> es justamente la derivada inmediata del paso <span class="math inline">\(k\)</span> multiplicada por el error que llega a ese paso.</li>
+</ul>
+</section>
 <section id="bptt-truncada" class="slide level3">
 <h3>BPTT truncada</h3>
 
