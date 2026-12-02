@@ -468,7 +468,15 @@ $$
 
 ![](img/08-redes-neuronales-feed-forward/red-xor-retro){.nostretch width=55%}
 
-Una vez conocidos todos los $\delta$: $\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}$.
+Una vez conocidos todos los $\delta$, cada peso se actualiza con el $\delta$ de la neurona a la que llega y la salida de la neurona de la que sale:
+
+$$
+w^{(2)}_{1j} \leftarrow w^{(2)}_{1j} - \eta\, \delta^{(2)}\, h_j,
+\qquad
+w^{(1)}_{jk} \leftarrow w^{(1)}_{jk} - \eta\, \delta^{(1)}_j\, x_k,
+\qquad
+b \leftarrow b - \eta\, \delta.
+$$
 
 ## Ejemplo numérico: paso hacia delante
 
