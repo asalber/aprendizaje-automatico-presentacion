@@ -153,14 +153,18 @@ Una RNN desenrollada es una red profunda de $T$ capas **con pesos compartidos**.
   - Escalar y normalizar las entradas mantiene la señal en el rango útil de la activación.
 - La longitud de las dependencias que se pueden aprender **decrece** con la distancia temporal por el desvanecimiento o la explosión del gradiente.
 
-## Patrones de entrada y salida
+## Configuraciones de entrada y salida
 
+![](img/09-redes-neuronales-recurrentes/configuraciones-rnn){width=100%}
+
+:::{style="font-size:0.7em"}
 | Configuración | Entrada → salida | Ejemplo |
 |---|---|---|
 | Uno a muchos | valor → secuencia | Generar una secuencia a partir de un contexto (descripción de imágenes) |
 | Muchos a uno | secuencia → valor | Clasificar una secuencia, predecir la volatilidad del mes siguiente |
 | Muchos a muchos sincronizado | secuencia → secuencia (misma longitud) | Etiquetar cada día como alcista o bajista |
 | Muchos a muchos con desfase | secuencia → secuencia (otra longitud) | Traducción, predecir los próximos 5 días (codificador-decodificador) |
+:::
 
 En la práctica usaremos **muchos a uno**.
 
