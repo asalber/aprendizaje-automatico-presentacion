@@ -723,6 +723,7 @@ z = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}^\top \mathbf{x} + b,
 <p>En los ejemplos usaremos <span class="math inline">\(\mathcal{L} = \tfrac12 (y - \hat{y})^2\)</span> por ejemplo: el <span class="math inline">\(\tfrac12\)</span> simplifica la derivada, <span class="math inline">\(\partial\mathcal{L}/\partial\hat{y} = \hat{y} - y\)</span>.</p>
 </section>
 
+<section>
 <section id="funciones-de-coste-clasificación" class="title-slide slide level2 center">
 <h2>Funciones de coste: clasificación</h2>
 <p><strong>Entropía cruzada binaria</strong> (con salida sigmoide):</p>
@@ -738,7 +739,38 @@ z = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}^\top \mathbf{x} + b,
 <li>Con la activación de salida adecuada el gradiente es muy sencillo: <span class="math inline">\(\dfrac{\partial \mathcal{L}}{\partial z} = \hat{y} - y\)</span>.</li>
 </ul>
 </section>
+<section id="índice-de-gini" class="slide level3">
+<h3>Índice de Gini</h3>
+<div id="def-indice-gini" class="theorem definition">
+<p><span class="theorem-title"><strong>Definición 2 (Índice de Gini)</strong></span> Para una distribución de probabilidad <span class="math inline">\(p = (p_1, \dots, p_K)\)</span> sobre <span class="math inline">\(K\)</span> clases, el <em>índice de Gini</em> (o impureza de Gini) es <span class="math display">\[
+G(p) = \sum_{k=1}^{K} p_k (1 - p_k) = 1 - \sum_{k=1}^{K} p_k^2
+\]</span></p>
+</div>
+<ul>
+<li>Es la probabilidad de que dos elementos elegidos al azar sean de <strong>clases distintas</strong>.</li>
+<li>Vale <span class="math inline">\(0\)</span> si toda la probabilidad está en una clase y es máximo, <span class="math inline">\(1 - 1/K\)</span>, con la distribución uniforme.</li>
+<li>Ejemplo: con <span class="math inline">\(p = (0.7, 0.2, 0.1)\)</span>, <span class="math inline">\(G = 1 - (0.49 + 0.04 + 0.01) = 0.46\)</span>, y la entropía es <span class="math inline">\(H = -\sum_k p_k \ln p_k = 0.80\)</span>.</li>
+<li>Es el criterio habitual para elegir las divisiones en los <strong>árboles de decisión</strong> (CART).</li>
+</ul>
+</section>
+<section id="gini-frente-a-entropía" class="slide level3">
+<h3>Gini frente a entropía</h3>
 
+<img data-src="img/08-redes-neuronales-feed-forward/gini-entropia.svg" style="width:85.0%" class="r-stretch"><p>Las dos medidas valen <span class="math inline">\(0\)</span> en las distribuciones puras y son máximas en la uniforme. El índice de Gini es más barato de calcular porque no usa logaritmos.</p>
+</section>
+<section id="el-índice-de-gini-como-función-de-coste" class="slide level3">
+<h3>El índice de Gini como función de coste</h3>
+<p>El coste asociado al índice de Gini es el <strong>coste cuadrático</strong> o de <strong>Brier</strong>:</p>
+<p><span class="math display">\[
+\mathcal{L} = \sum_{k=1}^{K} (\hat{y}_k - y_k)^2
+\]</span></p>
+<ul>
+<li>Si las etiquetas siguen la distribución <span class="math inline">\(p\)</span>, el coste esperado es mínimo cuando <span class="math inline">\(\hat{y} = p\)</span>, y ese mínimo es <span class="math inline">\(G(p)\)</span>. Ocurre lo mismo con la entropía cruzada, cuyo mínimo es la entropía <span class="math inline">\(H(p)\)</span>.</li>
+<li>Está <strong>acotado</strong> (vale como mucho <span class="math inline">\(2\)</span>): penaliza menos las predicciones seguras y equivocadas, por lo que es más robusto a etiquetas erróneas.</li>
+<li>Con salida softmax su gradiente se anula cuando la salida se satura, así que la red <strong>aprende más despacio</strong>. Por eso en redes neuronales se prefiere la entropía cruzada.</li>
+</ul>
+<p><span class="mygray" style="font-size:0.7em">Breiman et al.&nbsp;(1984), <em>Classification and Regression Trees</em> · Gneiting y Raftery (2007)</span></p>
+</section></section>
 <section id="salida-y-coste-según-el-problema" class="title-slide slide level2 center">
 <h2>Salida y coste según el problema</h2>
 <table class="caption-top">
@@ -790,7 +822,7 @@ z = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}^\top \mathbf{x} + b,
 <h2>La idea</h2>
 <p>Buscamos los pesos que <strong>minimizan</strong> el coste <span class="math inline">\(\mathcal{L}(\mathbf{w})\)</span>. El gradiente <span class="math inline">\(\nabla \mathcal{L}\)</span> apunta hacia donde el coste <strong>crece</strong> más rápido: avanzamos en sentido contrario.</p>
 <div id="def-gradiente-descendente" class="theorem definition">
-<p><span class="theorem-title"><strong>Definición 2 (Gradiente descendente)</strong></span> En cada paso, cada peso <span class="math inline">\(w\)</span> se mueve en sentido contrario a la <strong>derivada parcial</strong> del coste con respecto a ese peso: <span class="math display">\[
+<p><span class="theorem-title"><strong>Definición 3 (Gradiente descendente)</strong></span> En cada paso, cada peso <span class="math inline">\(w\)</span> se mueve en sentido contrario a la <strong>derivada parcial</strong> del coste con respecto a ese peso: <span class="math display">\[
 w \leftarrow w - \eta \, \frac{\partial \mathcal{L}}{\partial w}
 \]</span> donde <span class="math inline">\(\eta &gt; 0\)</span> es la <em>tasa de aprendizaje</em>. El vector de todas las derivadas parciales es el gradiente <span class="math inline">\(\nabla \mathcal{L}\)</span>.</p>
 </div>
@@ -1512,7 +1544,7 @@ b^{(2)} = 0.1
 <section id="el-sobreajuste" class="title-slide slide level2 center">
 <h2>El sobreajuste</h2>
 <div id="def-sobreajuste" class="theorem definition">
-<p><span class="theorem-title"><strong>Definición 3 (Sobreajuste)</strong></span> Un modelo está <em>sobreajustado</em> cuando aprende el <strong>ruido</strong> de los datos de entrenamiento en lugar del patrón general: su error de entrenamiento es bajo y su error en datos nuevos, alto.</p>
+<p><span class="theorem-title"><strong>Definición 4 (Sobreajuste)</strong></span> Un modelo está <em>sobreajustado</em> cuando aprende el <strong>ruido</strong> de los datos de entrenamiento en lugar del patrón general: su error de entrenamiento es bajo y su error en datos nuevos, alto.</p>
 </div>
 
 <img data-src="img/08-redes-neuronales-feed-forward/sobreajuste.svg" style="width:80.0%" class="r-stretch"><p>Las redes tienen muchísimos parámetros: son muy propensas al sobreajuste, y más con series financieras cortas y ruidosas.</p>
@@ -1875,6 +1907,8 @@ f = \ln(2 + \varepsilon) + (2 + \varepsilon)(5) - \sin 5
 <li>Nielsen, M. (2015). <a href="http://neuralnetworksanddeeplearning.com">Neural Networks and Deep Learning</a>. Determination Press.</li>
 <li>Goodfellow, I., Bengio, Y. y Courville, A. (2016). <a href="https://www.deeplearningbook.org">Deep Learning</a>, caps. 6, 7 y 8. MIT Press.</li>
 <li>McCulloch, W. S. y Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity. <em>Bull. Math. Biophysics</em>, 5, 115–133.</li>
+<li>Breiman, L., Friedman, J. H., Olshen, R. A. y Stone, C. J. (1984). <em>Classification and Regression Trees</em>. Wadsworth.</li>
+<li>Gneiting, T. y Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <em>Journal of the American Statistical Association</em>, 102(477), 359–378.</li>
 <li>Rosenblatt, F. (1958). The perceptron: a probabilistic model for information storage and organization in the brain. <em>Psychological Review</em>, 65(6), 386–408.</li>
 <li>Rumelhart, D. E., Hinton, G. E. y Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature</em>, 323, 533–536.</li>
 <li>Cybenko, G. (1989). Approximation by superpositions of a sigmoidal function. <em>Math. Control Signals Systems</em>, 2, 303–314.</li>

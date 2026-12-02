@@ -1,0 +1,19 @@
+% Índice de Gini, entropía y error de clasificación para dos clases en función de p
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=10cm, height=6cm, xmin=0, xmax=1, ymin=0, ymax=0.75,
+  xlabel={probabilidad de la clase 1, $p$}, ylabel={impureza},
+  grid=major, grid style={gray!20}, samples=200, domain=0.0005:0.9995,
+  legend style={at={(1.03,0.5)}, anchor=west, draw=none, font=\small}, legend cell align=left,
+  every axis plot/.append style={very thick}]
+  \addplot[blue!70!black] {2*x*(1-x)};
+  \addlegendentry{Gini: $2p(1-p)$}
+  \addplot[red!70!black, dashed] {-x*ln(x)-(1-x)*ln(1-x)};
+  \addlegendentry{Entropía: $-p\ln p - (1-p)\ln(1-p)$}
+  \addplot[gray, dotted, domain=0:1] {min(x,1-x)};
+  \addlegendentry{Error: $\min(p, 1-p)$}
+\end{axis}
+\end{tikzpicture}
+\end{document}
