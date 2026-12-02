@@ -1152,7 +1152,14 @@ w \leftarrow w - \eta \, \frac{\partial \mathcal{L}}{\partial w}
 <section id="el-algoritmo-de-retropropagación" class="title-slide slide level2 center">
 <h2>El algoritmo de retropropagación</h2>
 <p><img data-src="img/08-redes-neuronales-feed-forward/red-xor-retro.svg" class="" style="width:55.0%"></p>
-<p>Una vez conocidos todos los <span class="math inline">\(\delta\)</span>: <span class="math inline">\(\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}\)</span>.</p>
+<p>Una vez conocidos todos los <span class="math inline">\(\delta\)</span>: <span class="math inline">\(\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}\)</span>. En la red 2–2–1:</p>
+<p><span class="math display">\[
+w^{(2)}_{1j} \leftarrow w^{(2)}_{1j} - \eta\, \delta^{(2)}\, h_j,
+\qquad
+w^{(1)}_{jk} \leftarrow w^{(1)}_{jk} - \eta\, \delta^{(1)}_j\, x_k,
+\qquad
+b \leftarrow b - \eta\, \delta.
+\]</span></p>
 </section>
 
 <section>
@@ -1168,6 +1175,11 @@ b^{(2)} = 0.1
 \]</span></p>
 <p>Tomamos el ejemplo <span class="math inline">\(\mathbf{x} = (1, 1)\)</span>, <span class="math inline">\(y = 0\)</span>.</p>
 </div>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><img data-src="img/08-redes-neuronales-feed-forward/red-xor-ejemplo.svg" style="width:100.0%"></p>
+</div><div class="column" style="width:52%;">
+<div style="font-size:0.75em">
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -1202,6 +1214,8 @@ b^{(2)} = 0.1
 </tr>
 </tbody>
 </table>
+</div>
+</div></div>
 </section>
 <section id="ejemplo-numérico-paso-hacia-atrás" class="slide level3">
 <h3>Ejemplo numérico: paso hacia atrás</h3>

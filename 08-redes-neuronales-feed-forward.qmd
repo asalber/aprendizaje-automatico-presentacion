@@ -503,7 +503,15 @@ $$
 
 ![](img/08-redes-neuronales-feed-forward/red-xor-retro){.nostretch width=55%}
 
-Una vez conocidos todos los $\delta$: $\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}$.
+Una vez conocidos todos los $\delta$: $\quad w \leftarrow w - \eta \cdot \delta_{\text{destino}} \cdot a_{\text{origen}}$. En la red 2–2–1:
+
+$$
+w^{(2)}_{1j} \leftarrow w^{(2)}_{1j} - \eta\, \delta^{(2)}\, h_j,
+\qquad
+w^{(1)}_{jk} \leftarrow w^{(1)}_{jk} - \eta\, \delta^{(1)}_j\, x_k,
+\qquad
+b \leftarrow b - \eta\, \delta.
+$$
 
 ## Ejemplo numérico: paso hacia delante
 
@@ -520,6 +528,12 @@ $$
 Tomamos el ejemplo $\mathbf{x} = (1, 1)$, $y = 0$.
 :::
 
+:::{.columns}
+:::{.column width="48%"}
+![](img/08-redes-neuronales-feed-forward/red-xor-ejemplo){width=100%}
+:::
+:::{.column width="52%"}
+::::{style="font-size:0.75em"}
 | Cálculo | Valor |
 |---|---|
 | $z^{(1)}_1 = 0.2 \cdot 1 + 0.4 \cdot 1 - 0.4$ | $0.2$ |
@@ -528,6 +542,9 @@ Tomamos el ejemplo $\mathbf{x} = (1, 1)$, $y = 0$.
 | $z^{(2)} = 0.3 \cdot 0.5498 - 0.2 \cdot 0.5 + 0.1$ | $0.1649$ |
 | $\hat{y} = \sigma(0.1649)$ | $0.5411$ |
 | $\mathcal{L} = \tfrac12 (0 - 0.5411)^2$ | $0.1464$ |
+::::
+:::
+:::
 
 ### Ejemplo numérico: paso hacia atrás
 
