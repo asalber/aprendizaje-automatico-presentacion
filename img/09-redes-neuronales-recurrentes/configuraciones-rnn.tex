@@ -1,0 +1,66 @@
+% Configuraciones de entrada y salida de una red recurrente desenrollada en el tiempo
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[
+  n/.style={circle, draw, minimum size=0.75cm, inner sep=0pt, font=\small},
+  xi/.style={n, fill=green!30}, hi/.style={n, fill=blue!30}, yo/.style={n, fill=red!30},
+  rec/.style={conn, thick, orange!80!black},
+  tit/.style={font=\bfseries, align=center},
+  sub/.style={font=\small, align=center, text width=4.6cm}]
+  \def\dx{1.15}
+  % ---------- Uno a muchos ----------
+  \begin{scope}[shift={(0,0)}]
+    \foreach \t in {1,...,4}{
+      \node[hi] (a-h\t) at ({(\t-1)*\dx},1.5) {$h_{\t}$};
+      \node[yo] (a-y\t) at ({(\t-1)*\dx},3) {$\hat{y}_{\t}$};
+      \draw[conn] (a-h\t) -- (a-y\t);}
+    \node[xi] (a-x1) at (0,0) {$x$};
+    \draw[conn] (a-x1) -- (a-h1);
+    \foreach \t/\s in {1/2,2/3,3/4}{\draw[rec] (a-h\t) -- (a-h\s);}
+    \node[tit] at ({1.5*\dx},4.1) {Uno a muchos};
+    \node[sub] at ({1.5*\dx},-1.1) {valor $\to$ secuencia};
+  \end{scope}
+  % ---------- Muchos a uno ----------
+  \begin{scope}[shift={(5.6,0)}]
+    \foreach \t in {1,...,4}{
+      \node[xi] (b-x\t) at ({(\t-1)*\dx},0) {$x_{\t}$};
+      \node[hi] (b-h\t) at ({(\t-1)*\dx},1.5) {$h_{\t}$};
+      \draw[conn] (b-x\t) -- (b-h\t);}
+    \node[yo] (b-y) at ({3*\dx},3) {$\hat{y}$};
+    \draw[conn] (b-h4) -- (b-y);
+    \foreach \t/\s in {1/2,2/3,3/4}{\draw[rec] (b-h\t) -- (b-h\s);}
+    \node[tit] at ({1.5*\dx},4.1) {Muchos a uno};
+    \node[sub] at ({1.5*\dx},-1.1) {secuencia $\to$ valor};
+  \end{scope}
+  % ---------- Muchos a muchos sincronizado ----------
+  \begin{scope}[shift={(11.2,0)}]
+    \foreach \t in {1,...,4}{
+      \node[xi] (c-x\t) at ({(\t-1)*\dx},0) {$x_{\t}$};
+      \node[hi] (c-h\t) at ({(\t-1)*\dx},1.5) {$h_{\t}$};
+      \node[yo] (c-y\t) at ({(\t-1)*\dx},3) {$\hat{y}_{\t}$};
+      \draw[conn] (c-x\t) -- (c-h\t);
+      \draw[conn] (c-h\t) -- (c-y\t);}
+    \foreach \t/\s in {1/2,2/3,3/4}{\draw[rec] (c-h\t) -- (c-h\s);}
+    \node[tit] at ({1.5*\dx},4.1) {Muchos a muchos\\[-2pt]sincronizado};
+    \node[sub] at ({1.5*\dx},-1.1) {secuencia $\to$ secuencia\\(misma longitud)};
+  \end{scope}
+  % ---------- Muchos a muchos con desfase (codificador-decodificador) ----------
+  \begin{scope}[shift={(16.8,0)}]
+    \foreach \t in {1,2,3}{
+      \node[xi] (d-x\t) at ({(\t-1)*\dx},0) {$x_{\t}$};
+      \node[hi] (d-h\t) at ({(\t-1)*\dx},1.5) {$h_{\t}$};
+      \draw[conn] (d-x\t) -- (d-h\t);}
+    \foreach \t/\k in {4/1,5/2,6/3}{
+      \node[hi] (d-h\t) at ({(\t-1)*\dx},1.5) {$h_{\t}$};
+      \node[yo] (d-y\t) at ({(\t-1)*\dx},3) {$\hat{y}_{\k}$};
+      \draw[conn] (d-h\t) -- (d-y\t);}
+    \foreach \t/\s in {1/2,2/3,3/4,4/5,5/6}{\draw[rec] (d-h\t) -- (d-h\s);}
+    \draw[dashed, gray] ({2.5*\dx},-0.5) -- ({2.5*\dx},3.5);
+    \node[font=\footnotesize, gray] at ({1*\dx},3.2) {codificador};
+    \node[font=\footnotesize, gray] at ({4*\dx},0) {decodificador};
+    \node[tit] at ({2.5*\dx},4.1) {Muchos a muchos\\[-2pt]con desfase};
+    \node[sub, text width=6cm] at ({2.5*\dx},-1.1) {secuencia $\to$ secuencia\\(otra longitud)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
